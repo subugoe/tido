@@ -3,7 +3,7 @@
 // the manifest). The loaders are passed in, so the rules can be tested without fetching.
 
 import { PanelConfig } from '@/types'
-import { isCollectionUrl, isItemUrl, isManifestUrl } from '@/utils/api-validate.ts'
+import { isValidUrl } from '@/utils/api-validate.ts'
 import { CustomError } from '@/utils/custom-error.ts'
 import { getContentTypes } from '@/utils/panel-views.ts'
 
@@ -32,20 +32,22 @@ async function resolvePanelResources(
 ): Promise<PanelResources | { error: CustomError }> {
   let item: Item | undefined, manifest: Manifest | undefined, collection: Collection | undefined
 
-  // 1. Load what the config names, in this order
-  if (config.item) {
-    if (!isItemUrl(config.item)) return panelError('error_invalid_item_url', { url: config.item })
-    item = await loaders.getItem(config.item)
+  // 1. Load what the config names, collections and manifests first so their embedded items are
+  // available when the item url is not fetchable itself (DTS). The DataStore fetches and validates
+  // each url, so only well-formedness is checked here.
+  if (config.collection) {
+    if (!isValidUrl(config.collection)) return panelError('error_invalid_collection_url', { url: config.collection })
+    collection = await loaders.getCollection(config.collection)
   }
 
   if (config.manifest) {
-    if (!isManifestUrl(config.manifest)) return panelError('error_invalid_manifest_url', { url: config.manifest })
+    if (!isValidUrl(config.manifest)) return panelError('error_invalid_manifest_url', { url: config.manifest })
     manifest = await loaders.getManifest(config.manifest)
   }
 
-  if (config.collection) {
-    if (!isCollectionUrl(config.collection)) return panelError('error_invalid_collection_url', { url: config.collection })
-    collection = await loaders.getCollection(config.collection)
+  if (config.item) {
+    if (!isValidUrl(config.item)) return panelError('error_invalid_item_url', { url: config.item })
+    item = await loaders.getItem(config.item)
   }
 
   // 2. Fill in what is missing from the parent

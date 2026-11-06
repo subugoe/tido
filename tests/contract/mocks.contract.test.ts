@@ -92,7 +92,10 @@ const violationsOf = (path: string): string[] => {
   return validate(doc) ? [] : describeErrors(validate.errors ?? []).map((line) => `[${kind}] ${line}`)
 }
 
-const fixtures = listJson(mocksDir).map((path) => relative(mocksDir, path).replace(/\\/g, '/'))
+// DTS fixtures (tests/mocks/dts) speak the DTS API, not TextAPI, so the schemas below do not apply.
+const fixtures = listJson(mocksDir)
+  .map((path) => relative(mocksDir, path).replace(/\\/g, '/'))
+  .filter((file) => !file.startsWith('dts/'))
 const actual = Object.fromEntries(fixtures.map((file) => [file, violationsOf(join(mocksDir, file))]))
 const baseline: Record<string, string[]> = existsSync(baselinePath)
   ? JSON.parse(readFileSync(baselinePath, 'utf8'))
