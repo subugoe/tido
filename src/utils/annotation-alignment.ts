@@ -80,6 +80,22 @@ function getTopTarget(panelEl: HTMLElement, annotation: Annotation): (TargetEl &
   }, null)
 }
 
+// The top of an annotation card in the aligned list: the one of its top most target, moved by the distance
+// between the starts of the scroll containers. The annotations view and the texts scroll in lockstep (same
+// scrollTop), so the card stands beside its target when the containers start at the same height - but a
+// text view without its header (showContentTypeToggle false) starts a header height higher. Null without a
+// target that has a valid top.
+function getAlignedTop(panelEl: HTMLElement, annotation: Annotation): number | null {
+  const topTarget = getTopTarget(panelEl, annotation)
+  if (!topTarget) return null
+
+  const annotationsEl = getAnnotationsScrollContainer(panelEl)
+  const offset = annotationsEl
+    ? topTarget.textEl.getBoundingClientRect().top - annotationsEl.getBoundingClientRect().top
+    : 0
+  return topTarget.top + offset
+}
+
 // The card in the annotations view and the top most target in whichever text view holds it. Null when either is
 // missing - the view showing that content type may not be open, or the card may be filtered out.
 function getAlignmentPair(panelEl: HTMLElement, annotation: Annotation) {
@@ -138,6 +154,7 @@ export {
   getAlignmentPair,
   getTargetEls,
   getTopTarget,
+  getAlignedTop,
   alignTextToAnnotation,
   alignAnnotationsToAnnotation,
   handleExternalSelection

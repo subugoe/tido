@@ -2,7 +2,7 @@ import { FC, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { usePanel } from '@/contexts/PanelContext.tsx'
 import Annotation from '@/components/panel/views/annotations/Annotation.tsx'
 import { useAnnotations } from '@/contexts/AnnotationsContext.tsx'
-import { alignTextToAnnotation, getTargetEls, getTopTarget, handleExternalSelection } from '@/utils/annotation-alignment.ts'
+import { alignTextToAnnotation, getAlignedTop, getTargetEls, handleExternalSelection } from '@/utils/annotation-alignment.ts'
 
 const ANNOTATION_GAP = 5
 
@@ -131,8 +131,8 @@ const AlignAnnotationsList: FC = () => {
     // when the top of that target is not valid. Without any valid target its card keeps its last position.
     const panelEl = document.getElementById(panelId)
     for (let i = 0; i < elements.length; i++) {
-      const topTarget = getTopTarget(panelEl, elements[i].annotation)
-      if (topTarget) elements[i].desiredY = topTarget.top
+      const alignedTop = getAlignedTop(panelEl, elements[i].annotation)
+      if (alignedTop !== null) elements[i].desiredY = alignedTop
     }
 
     elements.sort((a, b) => a.desiredY - b.desiredY)
@@ -146,10 +146,11 @@ const AlignAnnotationsList: FC = () => {
       const minY = lastY + lastHeight + ANNOTATION_GAP
 
       // Next, we calculate the actual position that will be set to the annotation element.
-      // For the first element, we just go with the desired position.
+      // For the first element, we just go with the desired position - not above the top of the list, where a
+      // target in the first lines of a text without its header would else move it.
       // For all next elements, we check if the desired position is further below the minimum possible position.
       // If not, we go with the minimum position, which results in the "stacking" order of annotation.
-      const actualY = i === 0 ? annotationEl.desiredY : Math.max(annotationEl.desiredY, minY)
+      const actualY = i === 0 ? Math.max(annotationEl.desiredY, 0) : Math.max(annotationEl.desiredY, minY)
 
       if (selectedAnnotation && annotationEl.annotation.id === selectedAnnotation.annotation.id && actualY !== annotationEl.desiredY) {
         // If this is a selectedAnnotation, and it has some other annotations above,
@@ -213,7 +214,7 @@ const AlignAnnotationsList: FC = () => {
 
         return {
           el,
-          desiredY: getTopTarget(panelEl, annotation)?.top ?? 0,
+          desiredY: getAlignedTop(panelEl, annotation) ?? 0,
           annotation
         }
       })

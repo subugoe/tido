@@ -18,6 +18,8 @@ type State = {
   activeContentType: string
   // whether the header names the content type and offers to switch it: the view's showContentTypesToggle
   showContentTypesToggle: boolean
+  // whether the view shows its header at all: the view's showHeader
+  showHeader: boolean
   // the url the current text was loaded from - always set together with text, so both describe the same content
   activeContentUrl: string
   setActiveContentType: (contentType: string) => void
@@ -43,6 +45,7 @@ export const TextViewProvider = ({
   const view = panelState.panelViews.find(v => v.key === viewKey)
   const { activeContentType, label } = view ?? {}
   const showContentTypesToggle = view?.showContentTypesToggle ?? true
+  const showHeader = view?.showHeader ?? true
   const contentTypes = useMemo(() => view?.contentTypes ?? [], [view?.contentTypes])
   // A view restricted to content types the item does not offer shows a notice instead of a text
   const missingContentTypes = useMemo(
@@ -159,6 +162,7 @@ export const TextViewProvider = ({
       missingContentTypes,
       activeContentType,
       showContentTypesToggle,
+      showHeader,
       activeContentUrl,
       setActiveContentType,
       label,

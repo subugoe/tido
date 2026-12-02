@@ -267,6 +267,13 @@
     </ul>
     <p>Controls whether a text view names its content type in its header, with the dropdown to switch it when there are several. A text view that does not set it gets <code>true</code>; a value that is not a boolean is reported as a config error and replaced by <code>true</code>. When false, the header of this view shows its label only - e.g. for a view configured with a single content type. Applies to <code>panels[i].views</code> as well. The global <code>showContentTypeToggle</code> hides it for all views.</p>
     <hr>
+    <h5><code>panelViews[i].showHeader</code></h5>
+    <ul>
+    <li><strong>Type:</strong> Boolean</li>
+    <li><strong>Default:</strong> <code>true</code></li>
+    </ul>
+    <p>Controls whether a view shows its header: the view label, and the content type toggle of a text view, the zoom buttons of an image view or the annotation count, filters and mode toggle of the annotations view. When false, the header is hidden completely and the view starts right below the panel header - an image view then has no zoom buttons (it still zooms with the mouse wheel and gestures), the annotations view no filters and no mode toggle (the annotations are shown in the configured <code>annotations.defaultMode</code>, unfiltered or with the configured preselection). In the aligned annotations mode the annotation cards still line up with their targets when the text and the annotations view do not both hide or both show their header. A value that is not a boolean is reported as a config error and replaced by <code>true</code>. Applies to <code>panels[i].views</code> as well.</p>
+    <hr>
     <h5><code>panelViews[i].view</code></h5>
     <ul>
     <li><strong>Type:</strong> <code>image</code> | <code>text</code> | <code>annotations</code></li>
@@ -307,7 +314,7 @@
     <li><strong>Type:</strong> Boolean</li>
     <li><strong>Default:</strong> <code>true</code></li>
     </ul>
-    <p>Toggles the display of the content type toggle in TextViews. When false, the whole bar is hidden.</p>
+    <p>Toggles the display of the content type toggle in the headers of the text views. When false, the headers show the view label only - use <a href="#panelviewsishowheader"><code>panelViews[i].showHeader</code></a> to hide them completely.</p>
     <hr>
     <h5><code>showGlobalTree</code></h5>
     <ul>
@@ -552,7 +559,6 @@
         }
       }
     }
-    
     </code></pre>
     <h4>AnnotationsMode</h4>
     <p>By default we provide an AnnotationsMode toggle which enables switching between <code>list</code> and <code>aligned</code> mode. Aligned mode

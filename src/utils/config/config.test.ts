@@ -86,6 +86,38 @@ describe('config: showContentTypesToggle of the panel views', () => {
   })
 })
 
+describe('config: showHeader of the panel views', () => {
+  beforeEach(() => {
+    vi.stubGlobal('window', { location: { href: 'https://host.example/viewer' } })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('keeps a boolean on every kind of view, globally and per panel', async () => {
+    const views = [
+      { view: 'image', showHeader: false }, { view: 'text', showHeader: false }, { view: 'text' },
+      { view: 'annotations', showHeader: false }
+    ]
+    const { config, errors } = await validate({ panelViews: views, panels: [{ views }] })
+
+    expect(config.panelViews.map(view => view.showHeader)).toEqual([false, false, undefined, false])
+    expect(config.panels[0].views?.map(view => view.showHeader)).toEqual([false, false, undefined, false])
+    expect(Object.keys(errors).filter(key => key.includes('showHeader'))).toEqual([])
+  })
+
+  it('leaves out a non-boolean and reports an error', async () => {
+    const views = [{ view: 'text', showHeader: 'false' }]
+    const { config, errors } = await validate({ panelViews: views, panels: [{ views }] })
+
+    expect(config.panelViews[0]).not.toHaveProperty('showHeader')
+    expect(config.panels[0].views?.[0]).not.toHaveProperty('showHeader')
+    expect(errors).toHaveProperty(['panelViews[0].showHeader'], 'must be a boolean')
+    expect(errors).toHaveProperty(['panels[0].views[0].showHeader'], 'must be a boolean')
+  })
+})
+
 describe('config: the annotations view', () => {
   beforeEach(() => {
     vi.stubGlobal('window', { location: { href: 'https://host.example/viewer' } })

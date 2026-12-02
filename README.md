@@ -498,6 +498,15 @@ Controls whether a text view names its content type in its header, with the drop
 
 ---
 
+##### `panelViews[i].showHeader`
+
+- **Type:** Boolean
+- **Default:** `true`
+
+Controls whether a view shows its header: the view label, and the content type toggle of a text view, the zoom buttons of an image view or the annotation count, filters and mode toggle of the annotations view. When false, the header is hidden completely and the view starts right below the panel header - an image view then has no zoom buttons (it still zooms with the mouse wheel and gestures), the annotations view no filters and no mode toggle (the annotations are shown in the configured `annotations.defaultMode`, unfiltered or with the configured preselection). In the aligned annotations mode the annotation cards still line up with their targets when the text and the annotations view do not both hide or both show their header. A value that is not a boolean is reported as a config error and replaced by `true`. Applies to `panels[i].views` as well.
+
+---
+
 ##### `panelViews[i].view`
 
 - **Type:** `image` | `text` | `annotations`
@@ -548,7 +557,7 @@ Toggles the display of the collection title button in the panel header. When fal
 - **Type:** Boolean
 - **Default:** `true`
 
-Toggles the display of the content type toggle in TextViews. When false, the whole bar is hidden.
+Toggles the display of the content type toggle in the headers of the text views. When false, the headers show the view label only - use [`panelViews[i].showHeader`](#panelviewsishowheader) to hide them completely.
 
 ---
 

@@ -97,6 +97,15 @@ function validateShowSynopsisNavigation(input: unknown): ValidationResult<TidoCo
 const DEFAULT_SHOW_CONTENT_TYPES_TOGGLE = defaultConfig.panelViews
   .find(view => view.view === 'text')?.showContentTypesToggle ?? true
 
+// showHeader of a view: a boolean, read with the default true. An invalid value is reported and left out.
+function validateShowHeader(view: PanelView, path: string, errors: Record<string, string>): PanelView {
+  if (!view || view.showHeader === undefined || typeof view.showHeader === 'boolean') return view
+  errors[`${path}.showHeader`] = 'must be a boolean'
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { showHeader, ...rest } = view
+  return rest
+}
+
 // The options of each view of panel views (the global panelViews or panels[i].views, named by path): a text
 // view gets the default of an option it does not set, an invalid value is reported and replaced by it. An
 // annotations view after the first is reported - it is kept, so the view keys of bookmarks stay valid.
@@ -104,10 +113,11 @@ function validateViewOptions(views: PanelView[], path: string): ValidationResult
   const errors: Record<string, string> = {}
   const firstAnnotations = views.findIndex(view => view?.view === 'annotations')
 
-  const result = views.map((view, i) => {
-    if (view?.view === 'annotations' && i !== firstAnnotations) {
+  const result = views.map((configured, i) => {
+    if (configured?.view === 'annotations' && i !== firstAnnotations) {
       errors[`${path}[${i}]`] = 'only the first annotations view counts - this one is ignored'
     }
+    const view = validateShowHeader(configured, `${path}[${i}]`, errors)
     if (view?.view !== 'text') return view
 
     const { showContentTypesToggle } = view

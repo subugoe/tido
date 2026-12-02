@@ -244,6 +244,9 @@ export interface PanelView {
   label?: string
   // whether a text view names its content type in its header, with the dropdown to switch it - default true
   showContentTypesToggle?: boolean
+  // whether a view shows its header - its label, the content type toggle of a text view, the zoom buttons of an
+  // image view, the count, filters and mode toggle of the annotations view. Default true.
+  showHeader?: boolean
   view: PanelViewType
   visible?: boolean
   // set by the panel from its viewsWidthRatio config - the share of the panel width this view gets

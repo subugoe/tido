@@ -9,14 +9,17 @@ import { useConfig } from '@/contexts/ConfigContext.tsx'
 // below it - in the aligned mode the annotations scroll in lockstep with the texts (same scrollTop), so the
 // scroll containers of the views start at the same height below their headers of the same height.
 // The label of the view on the left, like in the annotations view, the content type it shows on the right.
-// Always shown, also without the content type toggle - else the text would start higher than the annotations.
+// Shown also without the content type toggle. A view with showHeader false leaves it out completely - the aligned
+// annotations then make up for the text starting higher than their list (see getAlignedTop).
 const TextViewHeader: FC = () => {
   const { usePanelTranslation } = usePanel()
   const { t } = usePanelTranslation()
-  const { label } = useTextView()
+  const { label, showHeader } = useTextView()
   // the global switch for the content type toggles of all text views - each view can leave its own out
   // with showContentTypesToggle, see ContentTypesToggle
   const { showContentTypeToggle: showContentTypeToggles } = useConfig()
+
+  if (!showHeader) return null
 
   return <ViewHeader data-cy="text-view-header">
     <span className="text-xs font-medium truncate mr-auto" data-cy="text-view-label">{ t(label ?? 'text') }</span>

@@ -2,7 +2,7 @@ import { panelSelectors } from '../support/panel-helpers'
 
 // The headers of the text and annotations views stand above their content, which scrolls below them.
 // A text view names its content type there unless showContentTypesToggle (per view) or
-// showContentTypeToggle (globally) turns that off.
+// showContentTypeToggle (globally) turns that off. A view with showHeader false leaves out the whole header.
 describe('View headers', () => {
   const apiUrl = Cypress.env('API_URL') || 'http://localhost:8181'
   const collection = `${apiUrl}/example/collections/example.json`
@@ -10,7 +10,8 @@ describe('View headers', () => {
   const selectors = {
     ...panelSelectors,
     textHeader: '[data-cy="text-view-header"]',
-    textLabel: '[data-cy="text-view-label"]',
+    textLabel: '[data-cy="text-view-label"]',
+
   }
 
   const view = (options) => encodeURIComponent(JSON.stringify(options))
@@ -64,6 +65,46 @@ describe('View headers', () => {
         expect(rect($annotations).top).to.be.closeTo(rect($text).top, 1)
       })
     })
+  })
+
+  it('Leaves out the whole header of a text view with showHeader false', () => {
+    visit([
+      `panelViews[]=${view({ view: 'text', label: 'Text', activeContentType: 'transcription', showHeader: false })}`,
+      `panelViews[]=${view({ view: 'annotations', visible: true })}`,
+    ])
+
+    cy.get(selectors.textContainer).should('exist')
+    cy.get(selectors.textHeader).should('not.exist')
+    cy.get(selectors.contentType).should('not.exist')
+    // the annotations keep their header, so the text starts a header height above them
+    cy.get(selectors.annotationsHeader).should('exist')
+    cy.get(selectors.textContainer).then(($text) => {
+      cy.get(selectors.annotationsScrollContainer).should(($annotations) => {
+        expect(rect($annotations).top).to.be.greaterThan(rect($text).top + 1)
+      })
+    })
+  })
+
+  it('Leaves out the header of an image view with showHeader false and keeps the one of a text view', () => {
+    visit([
+      `panelViews[]=${view({ view: 'image', label: 'Image', showHeader: false })}`,
+      `panelViews[]=${view({ view: 'text', label: 'Text', activeContentType: 'transcription' })}`,
+    ])
+
+    cy.get('[data-image-container]').should('exist')
+    cy.get('[data-cy="image-view-header"]').should('not.exist')
+    cy.get(selectors.textHeader).find(selectors.textLabel).should('have.text', 'Text')
+  })
+
+  it('Leaves out the header of the annotations view with showHeader false and keeps the one of a text view', () => {
+    visit([
+      `panelViews[]=${view({ view: 'text', label: 'Text', activeContentType: 'transcription' })}`,
+      `panelViews[]=${view({ view: 'annotations', visible: true, showHeader: false })}`,
+    ])
+
+    cy.get(selectors.annotationsScrollContainer).should('exist')
+    cy.get(selectors.annotationsHeader).should('not.exist')
+    cy.get(selectors.textHeader).find(selectors.textLabel).should('have.text', 'Text')
   })
 
   it('Names the content type of a text view by default', () => {

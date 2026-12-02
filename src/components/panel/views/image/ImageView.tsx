@@ -13,7 +13,7 @@ interface Props {
 
 const ImageView: FC<Props> = ({ viewKey }) => {
   const { panelState } = usePanel()
-  const label = panelState.panelViews.find(v => v.key === viewKey)?.label
+  const { label, showHeader = true } = panelState.panelViews.find(v => v.key === viewKey) ?? {}
 
   // The image view is only shown without images when 'image' is not in hideEmptyViews.
   // Then an item without an image (no images key, an empty array or an image without url) shows an empty state instead of an error.
@@ -21,8 +21,7 @@ const ImageView: FC<Props> = ({ viewKey }) => {
 
   return (
     <div className="flex flex-col w-full h-full">
-      {/* the zoom buttons only with an image - OpenSeadragon binds them by id when the renderer mounts */}
-      <ImageViewHeader label={label} showActions={!hasNoImages} />
+      { showHeader && <ImageViewHeader label={label} showActions={!hasNoImages} /> }
       <div className="flex flex-1 min-h-0 w-full relative" data-image-container>
         {hasNoImages
           ? <EmptyImage />

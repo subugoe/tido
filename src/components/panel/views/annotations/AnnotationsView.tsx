@@ -6,6 +6,7 @@ import AnnotationsViewError from '@/components/panel/views/annotations/Annotatio
 import Loading from '@/components/ui/loading.tsx'
 import { usePanel } from '@/contexts/PanelContext.tsx'
 import { AnnotationsProvider, useAnnotations } from '@/contexts/AnnotationsContext.tsx'
+import { annotationsView } from '@/utils/panel-views.ts'
 
 const AnnotationsLoadingOverlay: FC = () => {
   const { alignmentLoading } = useAnnotations()
@@ -23,12 +24,15 @@ const AnnotationsLoadingOverlay: FC = () => {
 const AnnotationsView: FC = () => {
   const { panelState } = usePanel()
   const itemId = panelState.item?.id
+  // without its header (showHeader false) the view has no filters, mode toggle or count - the list starts at
+  // the top of the view, the aligned cards make up for it starting higher than the texts (see getAlignedTop)
+  const showHeader = annotationsView(panelState.panelViews)?.showHeader ?? true
 
   return (
     <div className="relative flex flex-col h-full border-l border-border" data-annotations-view>
       <ErrorBoundary FallbackComponent={AnnotationsViewError} resetKeys={[itemId]}>
         <AnnotationsProvider>
-          <AnnotationsViewHeader />
+          { showHeader && <AnnotationsViewHeader /> }
           <AnnotationsViewContent />
           <AnnotationsLoadingOverlay />
         </AnnotationsProvider>

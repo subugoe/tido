@@ -24,7 +24,8 @@
   "panelViews": [
     {
       "label": "Text",
-      "view": "text"
+      "view": "text",
+      "showHeader": false
     }, {
       "view": "annotations"
     }
