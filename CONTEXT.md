@@ -61,3 +61,51 @@ _Avoid_: content url (when the view matters), witness (outside synopsis)
 **Bookmark**:
 The state of all panels serialised into the URL: item, selected annotation and, per view key, its visibility and preferred content type. The key is `activeContentType` for compatibility, but its value is the preference. It overrides the views of the panel configuration when loaded.
 _Avoid_: content state (for the concept), permalink
+
+### Aligned annotations
+
+**Aligned column**:
+The annotations view in aligned mode: one entry per annotation of the panel's visible texts, gathered into aligned items, each standing at the height its target has on screen, read against the leading text.
+_Avoid_: sidebar, aligned sidebar
+
+**Leading text**:
+The text the aligned column is read against: the one the user scrolled last, or the one a selection made it follow. The column takes its scroll position; the other texts scroll on their own.
+_Avoid_: main text, active text
+
+**Shift**:
+How far a text is scrolled past the leading text. The entries of a text stand moved by its shift, so they stay at their targets on screen. When a text comes to rest with another shift, or another text leads, the column groups anew; texts scrolling together change nothing.
+_Avoid_: offset
+
+**Aligned item**:
+What the aligned column shows at a place: a single annotation at its target, or a group. Aligned items never overlap. Always qualified - a bare "item" is the TextAPI item of the panel.
+_Avoid_: item (alone), slot, card
+
+**Entry**:
+One annotation of the aligned column with the position of its target. An aligned item holds one entry, a group several.
+
+**Group**:
+An aligned item holding the entries whose own place was taken by the aligned item above them. It is as tall as a single entry and shows as a stack. It covers only the targets within its own height, so a dense passage becomes several groups.
+_Avoid_: cluster, stack
+
+**Detail overlay**:
+What opening an aligned item shows: one at a time, laid over the aligned item it was opened from, with the body of a single annotation or the annotations of a group as rows. It moves with its aligned item and sticks to the edge of the view while that is scrolled away. Selecting an annotation opens the detail overlay of its aligned item; closing the overlay takes the selection away. It keeps the members it was opened with when the column regroups.
+_Avoid_: card, workbench, popover, dialog
+
+**Row**:
+An annotation of a group listed in its detail overlay. One row shows its body at a time.
+
+**Selected annotation** (aligned):
+What the detail overlay shows deepest down: the child annotation open in the child annotation column, else the open row, else the single annotation of the overlay. Opening a group selects nothing - a selection hanging off one of its members stays, with its row open - and collapsing a row, Escape or a second click on the target takes the selection back one level at a time. The selection leads the text it stands in; a child annotation stands in the text of its parent annotation. Only the selection goes into the bookmark, not the detail overlay.
+_Avoid_: marked, active (for the open row)
+
+**Annotation body**:
+The text of an annotation, as the detail overlay and the child annotation column show it. A long body is cut short and can be shown in full.
+_Avoid_: note, content
+
+**Child annotation**:
+An annotation of an annotation: it has the same data as any annotation, and its target lies in the annotation it hangs off (its parent). There is one level of child annotations in the aligned column.
+_Avoid_: sub-annotation, nested annotation (in aligned mode), note
+
+**Child annotation column**:
+The column right of the aligned column, in the annotations view, showing the child annotation chosen below the open row: the way to it and its body. The column lists no child annotations of its own, and the parent annotation stands in the detail overlay next to it. The annotations view grows by its width, taken from the texts as far as they keep their minimum width; the rest it takes from the aligned column, laid over it.
+_Avoid_: sub-annotation column, child annotation columns, levels

@@ -16,6 +16,7 @@ import { annotationsShown, isAnnotationsView, isContentView, isVisible, paneDomI
 import EmptyViews from '@/components/panel/views/EmptyViews.tsx'
 import { PanelViewState } from '@/types'
 import { ANNOTATIONS_PANE_MAX_SHARE, ANNOTATIONS_PANE_MIN_WIDTH, ANNOTATIONS_PANE_DEFAULT_WIDTH } from '@/utils/constants.ts'
+import { ChildAnnotationColumnProvider } from '@/contexts/ChildAnnotationColumnContext.tsx'
 
 const PanelContent: FC = React.memo(() => {
   const { init, panelId, panelState, error, loading, syncedTargetsMap, setSyncedTargets } = usePanel()
@@ -26,6 +27,9 @@ const PanelContent: FC = React.memo(() => {
   // The width the user last gave the annotations pane - it is reapplied when allotment.reset() lays
   // the panes out again, so changing the views does not snap the annotations back to their default.
   const annotationsWidth = useRef(ANNOTATIONS_PANE_DEFAULT_WIDTH)
+  // In aligned mode a chosen child annotation opens in a column right of the list, in the annotations view. The
+  // pane grows by the width the column takes, so it takes its room from the views next to it.
+  const [childAnnotationColumnWidth, setChildAnnotationColumnWidth] = useState(0)
 
   const showAnnotations = annotationsShown(panelState.panelViews)
 
@@ -53,10 +57,10 @@ const PanelContent: FC = React.memo(() => {
   const ratioSum = !hasRatios ? 0 : visibleContentViews.reduce((sum, v) => sum + v.widthRatio, 0)
 
   function getPreferredSize(pane: PanelViewState): string | number {
-    if (isAnnotationsView(pane)) return getAnnotationsPreferredSize()
+    if (isAnnotationsView(pane)) return getAnnotationsPreferredSize() + childAnnotationColumnWidth
 
     const share = hasRatios ? pane.widthRatio / ratioSum : visibleContentViews.length > 0 ? 1 / visibleContentViews.length : 1
-    const annotationsShare = showAnnotations && containerWidth > 0 ? getAnnotationsPreferredSize() / containerWidth : 0
+    const annotationsShare = showAnnotations && containerWidth > 0 ? (getAnnotationsPreferredSize() + childAnnotationColumnWidth) / containerWidth : 0
     return `${share * (1 - annotationsShare) * 100}%`
   }
 
@@ -77,7 +81,7 @@ const PanelContent: FC = React.memo(() => {
   // sizes lets all the views shrink by their share - and grow back by it once the pane is closed.
   useEffect(() => {
     allotmentRef.current?.reset()
-  }, [showAnnotations])
+  }, [showAnnotations, childAnnotationColumnWidth])
 
   // Aggregate the per-source sync targets into a single ordered list, walking the panelViews in
   // order and only including the visible text views. Re-runs when the views change or when a
@@ -97,12 +101,12 @@ const PanelContent: FC = React.memo(() => {
 
   function onPaneSizesChange(sizes: number[]) {
     const width = sizes[renderedPanes.findIndex(isAnnotationsView)]
-    if (showAnnotations && width > 0) annotationsWidth.current = width
+    if (showAnnotations && width > 0) annotationsWidth.current = Math.max(ANNOTATIONS_PANE_MIN_WIDTH, width - childAnnotationColumnWidth)
   }
 
   if (error && !loading) return <PanelError error={error} resetErrorBoundary={() =>  init(panelState.config)} />
 
-  return (<TextProvider>
+  return (<TextProvider><ChildAnnotationColumnProvider layout={{ rowRef: allotmentContainerRef, reservedWidth: getAnnotationsPreferredSize(), onWidthChange: setChildAnnotationColumnWidth }}>
     <div
       className={`h-full flex flex-col relative overflow-hidden`} style={{
         '--sash-hover-size': '2px',
@@ -123,7 +127,7 @@ const PanelContent: FC = React.memo(() => {
                 </Allotment.Pane>
                 // Only rendered while shown: a hidden pane with a preferred size throws off the layout of the
                 // views next to it.
-                : <Allotment.Pane key="annotations" minSize={ANNOTATIONS_PANE_MIN_WIDTH} preferredSize={getPreferredSize(pane)}>
+                : <Allotment.Pane key="annotations" minSize={ANNOTATIONS_PANE_MIN_WIDTH + childAnnotationColumnWidth} preferredSize={getPreferredSize(pane)}>
                   <div id={paneDomId(panelId, pane.key)} className="h-full w-full">
                     <AnnotationsView />
                   </div>
@@ -136,7 +140,7 @@ const PanelContent: FC = React.memo(() => {
         </div>
       </div>
     </div>
-  </TextProvider>
+  </ChildAnnotationColumnProvider></TextProvider>
   )
 })
 

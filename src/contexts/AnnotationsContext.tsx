@@ -20,7 +20,7 @@ type State = {
 const AnnotationsContext = createContext<State>(null)
 
 // Deduplicated in case two views show the same text.
-function getVisibleContentUrls(panelViews: PanelViewState[] | undefined, item: Item | undefined): string[] {
+export function getVisibleContentUrls(panelViews: PanelViewState[] | undefined, item: Item | undefined): string[] {
   return [...new Set(visibleTextSources({ panelViews: panelViews ?? [], item: item ?? null }).map(source => source.contentUrl))]
 }
 

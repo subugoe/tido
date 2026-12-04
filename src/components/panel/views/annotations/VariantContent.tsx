@@ -8,15 +8,22 @@ interface Props {
   annotation: Annotation
   onSelect?: () => void
   onUpdateMatchedAnnotationsMap?: (source: string, map: MatchedAnnotationsMap) => void
+  // off where the witnesses are shown elsewhere, e.g. in the header of a annotation row
+  showWitnesses?: boolean
 }
 
-const VariantContent: FC<Props> = React.memo(({ annotation, onSelect, onUpdateMatchedAnnotationsMap }) => {
-  const { value, witnesses = [] } = getTextualBody(annotation) ?? {}
+// The witnesses of a variant, narrowed to the ones the Variant filter lets through.
+export const useVariantWitnesses = (annotation: Annotation): string[] => {
   const { activeAnnotationTypes } = usePanel()
-
-  const filteredWitnesses = activeAnnotationTypes && activeAnnotationTypes['Variant']
+  const { witnesses = [] } = getTextualBody(annotation) ?? {}
+  return activeAnnotationTypes && activeAnnotationTypes['Variant']
     ? witnesses.filter(witness => activeAnnotationTypes['Variant'].includes(witness))
     : witnesses
+}
+
+const VariantContent: FC<Props> = React.memo(({ annotation, onSelect, onUpdateMatchedAnnotationsMap, showWitnesses = true }) => {
+  const { value } = getTextualBody(annotation) ?? {}
+  const filteredWitnesses = useVariantWitnesses(annotation)
 
   return <div className="flex">
     <div>
@@ -29,9 +36,9 @@ const VariantContent: FC<Props> = React.memo(({ annotation, onSelect, onUpdateMa
         onUpdateMatchedAnnotationsMap={onUpdateMatchedAnnotationsMap}
       />
     </div>
-    <div className="ml-auto flex gap-1">
+    {showWitnesses && <div className="ml-auto flex gap-1">
       {filteredWitnesses.map((witness, i) => <WitnessChip idno={witness} key={'witness' + i} />)}
-    </div>
+    </div>}
   </div>
 })
 
