@@ -216,6 +216,97 @@ declare global {
     variant?: 'outline' | 'ghost'
     className?: string
   }
+
+  // Aligned annotations - see utils/aligned-layout.ts and utils/detail-overlay.ts
+
+  // One annotation of the aligned column with the position of its target.
+  interface AlignedEntry {
+    annotation: Annotation
+    contentUrl: string
+    // position of the text in the panel (panelViews order), breaks ties between equal tops
+    textIndex: number
+    // top and bottom of the target in the coordinates of the annotations view
+    top: number
+    bottom: number
+    // top of the target within the scrolled content of its own text
+    textTop: number
+  }
+
+  // An aligned item: a single entry at its target, or a group of entries whose own place was taken.
+  interface AlignedItem {
+    // the id of the first member - stable as long as that member stays first
+    id: string
+    // top of the aligned item in the coordinates of the annotations view
+    y: number
+    members: AlignedEntry[]
+  }
+
+  // A visible text of the panel with the annotations the aligned column shows for it.
+  interface AlignedTextAnnotations {
+    contentUrl: string
+    annotations: Annotation[]
+  }
+
+  // The annotations of the aligned column looked up by id - what the detail overlay and the
+  // sub-annotation column work out what to show from.
+  interface AlignedColumnLookup {
+    annotationsById: Map<string, Annotation>
+    entriesById: Map<string, AlignedEntry>
+    // the aligned item each entry stands in
+    itemByAnnotation: Map<string, AlignedItem>
+    // the annotation a sub-annotation hangs off, null for one of the column
+    parentOf: (id: string) => string | null
+  }
+
+  // The sub-annotations of an annotation, in data order.
+  type ChildrenOf = (annotationId: string) => Annotation[]
+
+  interface DetailOverlay {
+    // stable for the same set of annotations
+    key: string
+    // the annotations of the column the overlay shows, in column order - a snapshot of the aligned item
+    // it was opened from, kept when the column regroups
+    annotationIds: string[]
+    // the one row whose note is shown, by annotation id - a single annotation's row is always shown
+    openRow: string | null
+    // the sub-annotation of the open row open in the column next to the list - there is one level of them
+    openChild: string | null
+  }
+
+  // The edge of the view the detail overlay sticks to while its aligned item is out of view.
+  type OverlayEdge = 'top' | 'bottom' | null
+
+  // Where the aligned item the detail overlay is attached to stands in the aligned list.
+  interface OverlayAnchor {
+    y: number
+    height: number
+  }
+
+  interface DetailOverlayActions {
+    close: () => void
+    // a row of a group was clicked
+    toggleRow: (annotationId: string) => void
+    // a sub-annotation was clicked below a row: child is the sub-annotation open below the row afterwards, or null
+    setOpenChild: (rowId: string, child: string | null) => void
+    escape: () => void
+    // brings the aligned item the overlay belongs to back into view
+    backToItem: () => void
+  }
+
+  // What the detail overlay in the aligned annotations list hands to the sub-annotation column next to
+  // the list: the sub-annotation open in the overlay and how to close it.
+  interface SubAnnotationColumnModel {
+    // the annotation of the aligned column the sub-annotation hangs off
+    rootId: string
+    // the open sub-annotation - there is one level of them
+    childId: string
+    annotationsById: Map<string, Annotation>
+    // the text the annotation of the aligned column belongs to, so the column can keep it in place
+    rootContentUrl: string | null
+    close: () => void
+    showInText: () => void
+    escape: () => void
+  }
 }
 
 export interface PanelConfig {

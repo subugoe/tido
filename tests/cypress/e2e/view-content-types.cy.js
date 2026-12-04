@@ -1,4 +1,5 @@
 import { panelSelectors } from '../support/panel-helpers'
+import { openNote } from '../support/aligned-helpers'
 
 // Every text view carries its own list of content types (panelViews[].contentTypes). The panel
 // resolves that list against the content types of the item on every navigation: a configured list
@@ -88,7 +89,8 @@ describe('Content types of a text view', () => {
     cy.get('[data-annotations-view]').should('be.visible')
     cy.get('[data-cy="annotations-loading"]').should('not.exist')
 
-    cy.get(`[data-annotation="${apiUrl}/example/book1/page1/rev1/annotation-1"]`)
+    // the note, and the cross reference in it, shows in the detail overlay of the annotation
+    openNote(`${apiUrl}/example/book1/page1/rev1/annotation-1`)
       .find('[id="famous-opening-lines"]')
       .click()
 

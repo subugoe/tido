@@ -1,4 +1,5 @@
 import { panelSelectors } from '../support/panel-helpers'
+import { assertEntryAtTarget, openNote } from '../support/aligned-helpers'
 
 // A cross reference opened in a new panel has to bring its target on screen. The new panel is built from
 // the global panelViews and then the content holding the target is shown (see showContent):
@@ -24,7 +25,7 @@ const selectors = {
   ...panelSelectors,
 }
 
-const crossRefSourceCard = `[data-annotation="${apiUrl}/example/book1/page1/rev1/annotation-1"]`
+const crossRefSourceAnnotation = `${apiUrl}/example/book1/page1/rev1/annotation-1`
 const crossRefSpan = '[id="famous-opening-lines"]'
 const crossRefSourceTarget = '#truth'
 const ishmaelCard = `[data-annotation="${apiUrl}/example/book2/page1/rev1/annotation-1"]`
@@ -57,7 +58,8 @@ const openCrossRefInNewPanel = () => {
   cy.get(selectors.annotationsView).should('be.visible')
   cy.get(selectors.annotationsLoading).should('not.exist')
 
-  cy.get(crossRefSourceCard).find(crossRefSpan).click()
+  // the note, and the cross reference in it, shows in the detail overlay of the annotation
+  openNote(crossRefSourceAnnotation).find(crossRefSpan).click()
   cy.get(selectors.popover).should('be.visible').contains('button', 'Open in new Panel').click()
   cy.get(selectors.popover).should('not.exist')
 
@@ -81,13 +83,13 @@ const expectOptions = (viewIndex, expected) => {
 }
 
 // Records in the app when the referenced element gets the cross ref style and when it loses it again,
-// whether it lay fully within its scroll container (text view or annotations view) when it got it, and the time
+// whether it lay fully within its container (text view, annotations view or its detail overlay) when it got it, and the time
 // of every scroll. Install it right before picking the popover action: the element only renders after.
 const trackCrossRefStyle = (target) => {
   cy.window().then((win) => {
     const track = { scrolls: [] }
     const isOnScreen = (el) => {
-      const container = el.closest('[data-text-container], [data-annotations-scroll-container]').getBoundingClientRect()
+      const container = el.closest('[data-text-container], [data-annotations-scroll-container], [data-annotations-view]').getBoundingClientRect()
       const rect = el.getBoundingClientRect()
       return rect.top >= container.top - 1 && rect.bottom <= container.bottom + 1
     }
@@ -123,11 +125,15 @@ const expectCrossRefStyleShownOnScreen = () => {
 }
 
 const annotationRef = {
-  card: `[data-annotation="${apiUrl}/example/book1/page1/rev1/annotation-10"]`,
+  annotationId: `${apiUrl}/example/book1/page1/rev1/annotation-10`,
   span: '[id="information-network"]',
   target: '#dipl-crowds',
-  referencedCard: `[data-annotation="${apiUrl}/example/book2/page1/rev1/annotation-diplomatic-3"]`,
+  referencedAnnotationId: `${apiUrl}/example/book2/page1/rev1/annotation-diplomatic-3`,
 }
+
+// The aligned column may show the referenced annotation only as a member of a group: it is marked as the
+// referenced element where it shows once selected, as its row in the detail overlay.
+annotationRef.referencedRow = `[data-detail-overlay] [data-annotation-row="${annotationRef.referencedAnnotationId}"]`
 
 const panelAt = (index) => cy.get(selectors.panel).eq(index)
 
@@ -162,19 +168,19 @@ const expectScrolledTo = (panelIndex, target) => {
   })
 }
 
-// The referenced annotation is selected in the annotations view, its target in the appended view, and both sit
-// on the same y position
+// The referenced annotation is selected - open in the detail overlay - its target in the appended view, and
+// the entry of the annotation stands at its target
 const expectReferencedAnnotationSelected = (panelIndex) => {
-  panelAt(panelIndex).find(annotationRef.referencedCard).should('have.attr', 'data-selected', 'true')
-  // the card is marked as the referenced element only briefly, once the annotations view has scrolled to it
+  panelAt(panelIndex).find(annotationRef.referencedRow).should('have.attr', 'data-selected', 'true')
+  // the row is marked as the referenced element only briefly, once it is on screen
   expectCrossRefStyleShownOnScreen()
   panelAt(panelIndex).find(selectors.textContainer).eq(1).find(annotationRef.target)
     .should('have.attr', 'data-annotation-selected', 'true')
   expectScrolledTo(panelIndex, annotationRef.target)
   panelAt(panelIndex).should(($panel) => {
-    const cardY = $panel[0].querySelector(annotationRef.referencedCard).getBoundingClientRect().top
-    const targetY = $panel[0].querySelectorAll(selectors.textContainer)[1].querySelector(annotationRef.target).getBoundingClientRect().top
-    expect(cardY, `card y ${cardY} vs target y ${targetY}`).to.be.closeTo(targetY, 1)
+    const entry = $panel[0].querySelector(`[data-aligned-list] [data-annotation="${annotationRef.referencedAnnotationId}"]`)
+    const target = $panel[0].querySelectorAll(selectors.textContainer)[1].querySelector(annotationRef.target)
+    assertEntryAtTarget(entry, target, $panel[0].querySelector(selectors.annotationsScrollContainer), 1)
   })
 }
 
@@ -289,7 +295,7 @@ describe('Cross reference opened in this panel', () => {
   })
 })
 
-// Cross references hanging off a span inside the body of an annotation card in the annotations view of Pride and
+// Cross references hanging off a span inside the note of an annotation in the annotations view of Pride and
 // Prejudice, chapter 1 - both pointing into the diplomatic text of Moby-Dick, item "1", which the
 // transcription only views of the panels do not offer, so a view showing it is appended:
 //   - "neighbourhood in Regency England ..." (annotation-6) points at a text: #dipl-phantom
@@ -298,23 +304,24 @@ describe('Cross reference opened in this panel', () => {
 describe('Cross reference in an annotation', () => {
 
   const textRef = {
-    card: `[data-annotation="${apiUrl}/example/book1/page1/rev1/annotation-6"]`,
+    annotationId: `${apiUrl}/example/book1/page1/rev1/annotation-6`,
     span: '[id="neighbourhood-visiting"]',
     target: '#dipl-phantom',
   }
-  // Clicks the span in the card of the source panel and picks the given action of the popover
+  // Clicks the span in the note of the source panel's annotation - shown in its detail overlay - and picks
+  // the given action of the popover
   const openCrossRef = (ref, action) => {
     cy.get(selectors.textContainer).eq(0).find(crossRefSourceTarget).should('exist')
     cy.get(selectors.annotationsToggle).click()
     cy.get(selectors.annotationsView).should('be.visible')
     cy.get(selectors.annotationsLoading).should('not.exist')
 
-    cy.get(ref.card).find(ref.span).click()
+    openNote(ref.annotationId).find(ref.span).click()
     cy.get(selectors.popover).should('be.visible').within(() => {
       cy.contains('p', 'Moby-Dick').should('exist')
       cy.get('[data-cy="popover-reference-section"]').should('contain.text', ', diplomatic')
     })
-    trackCrossRefStyle(ref.referencedCard ?? ref.target)
+    trackCrossRefStyle(ref.referencedRow ?? ref.target)
     cy.get(selectors.popover).contains('button', action).click()
     cy.get(selectors.popover).should('not.exist')
   }
@@ -384,7 +391,7 @@ describe('Cross reference in the text pointing at an annotation', () => {
       cy.contains('p', 'Moby-Dick').should('exist')
       cy.get('[data-cy="popover-reference-section"]').should('contain.text', ', diplomatic')
     })
-    trackCrossRefStyle(annotationRef.referencedCard)
+    trackCrossRefStyle(annotationRef.referencedRow)
     cy.get(selectors.popover).contains('button', action).click()
     cy.get(selectors.popover).should('not.exist')
   }

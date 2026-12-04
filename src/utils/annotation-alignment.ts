@@ -127,7 +127,7 @@ function alignAnnotationsToAnnotation(panelEl: HTMLElement, annotation: Annotati
 }
 
 // An external selection - one made through the config, a bookmarked state or a cross reference.
-// We add scrollText as param so that AlignAnnotationsList and AnnotationsList can make use of this function
+// We add scrollText as param so that AlignedAnnotationsList and AnnotationsList can make use of this function
 // Brings the card into the annotations view viewport, then lines the text up with it. In aligned mode only
 // call this once the annotations view is scrollable - the cards are absolutely positioned there, so before
 // their top values are committed the annotations view has no scroll range and the card would be clamped to 0.

@@ -35,7 +35,7 @@ const TextViewContent: FC = () => {
     { missingContentTypes.length > 0 && <MissingContentTypes /> }
     {/* the text scrolls below the header */}
     <div data-text-container ref={scrollContainer} hidden={missingContentTypes.length > 0} tabIndex={-1}
-      className="flex-1 min-h-0 w-full overflow-auto px-3 focus:outline-none">
+      className="flex-1 min-h-0 w-full overflow-auto [overflow-anchor:none] px-3 focus:outline-none">
       <TextRenderer onReady={onReady} />
     </div>
     <div data-text-warning className="absolute w-full bottom-0 z-10 flex flex-col items-center justify-center">

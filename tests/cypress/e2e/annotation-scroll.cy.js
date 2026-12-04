@@ -1,4 +1,5 @@
 import { panelSelectors } from '../support/panel-helpers'
+import { assertEntryAtTarget, assertNoOverlappingItems, isGrouped, itemOf } from '../support/aligned-helpers'
 
 describe('Annotation scrolling and alignment', () => {
 
@@ -93,8 +94,17 @@ describe('Annotation scrolling and alignment', () => {
   const ishmaelTargetSelector = '#ishmael'
 
   const selectors = {
-    ...panelSelectors,
+    ...panelSelectors,
     viewsMenu: '[data-cy="panel"]:first [data-cy="panel-views"]',
+    detailOverlay: '[data-detail-overlay]',
+    detailOverlayClose: '[data-cy="detail-overlay-close"]',
+  }
+
+  // A selection opens its card over the entry. The annotations view keeps following the text
+  // underneath; closing the card shows the entry at its target.
+  const closeDetailOverlay = (panel = () => cy.get(selectors.panel).first()) => {
+    panel().find(selectors.detailOverlayClose).click()
+    panel().find(selectors.detailOverlay).should('not.exist')
   }
 
   // Vertical distance from the top of the panel - the frame both the text and the annotations view live in.
@@ -145,7 +155,7 @@ describe('Annotation scrolling and alignment', () => {
   const scrollCardIntoAnnotationsAt = (annotationCard, fraction) => {
     cy.get(selectors.annotationsScrollContainer).then(($annotationsScrollContainer) => {
       const annotationsScrollContainer = $annotationsScrollContainer[0]
-      const cardEl = annotationsScrollContainer.querySelector(annotationCard)
+      const cardEl = itemOf(annotationsScrollContainer.querySelector(annotationCard))
       const cardTop = cardEl.getBoundingClientRect().top - annotationsScrollContainer.getBoundingClientRect().top + annotationsScrollContainer.scrollTop
 
       cy.wrap(annotationsScrollContainer).scrollTo(0, cardTop - (annotationsScrollContainer.clientHeight * fraction), { duration: 1000 })
@@ -153,7 +163,7 @@ describe('Annotation scrolling and alignment', () => {
 
     cy.get(selectors.annotationsScrollContainer).should(($annotationsScrollContainer) => {
       const annotationsScrollContainer = $annotationsScrollContainer[0]
-      const cardEl = annotationsScrollContainer.querySelector(annotationCard)
+      const cardEl = itemOf(annotationsScrollContainer.querySelector(annotationCard))
       const cardY = cardEl.getBoundingClientRect().top - annotationsScrollContainer.getBoundingClientRect().top
 
       expect(cardY, `card sits at ${fraction * 100}% of the annotations view height`)
@@ -171,56 +181,47 @@ describe('Annotation scrolling and alignment', () => {
     })
   }
 
-  // The card sits in the visible part of the annotations view rather than above or below it.
+  // The card - or the group it is shown in - sits in the visible part of the annotations view rather than
+  // above or below it.
   const expectCardInsideAnnotations = (annotationCard) => {
     cy.get(selectors.annotationsScrollContainer).then(($annotationsScrollContainer) => {
       cy.get(annotationCard).should(($card) => {
         const annotationsRect = $annotationsScrollContainer[0].getBoundingClientRect()
-        const cardTop = $card[0].getBoundingClientRect().top
+        const cardTop = itemOf($card[0]).getBoundingClientRect().top
 
         expect(cardTop, 'card is inside the annotations view viewport').to.be.within(annotationsRect.top, annotationsRect.bottom)
       })
     })
   }
 
-  // The card ends up inside the visible part of the annotations view, at the same height as its target.
-  // Pass a tolerance of 0 to require the two to sit on exactly the same y position.
+  // The card ends up inside the visible part of the annotations view at its target: on its own at exactly
+  // the target's height, in the group above it otherwise. The list mode has no groups, so there a
+  // card always has to stand at its target.
   const expectCardAlignedWithTarget = (annotationCard, target, tolerance = 1) => {
-    expectCardInsideAnnotations(annotationCard)
-
-    cy.get(selectors.panel).then(($panel) => {
+    cy.get(selectors.annotationsScrollContainer).then(($annotationsScrollContainer) => {
       cy.get(annotationCard).should(($card) => {
-        const targetEl = Cypress.$(target)[0]
-        const targetY = yInPanel(targetEl, $panel[0])
-        const cardY = yInPanel($card[0], $panel[0])
-
-        expect(cardY, `card y ${cardY} vs target y ${targetY}`).to.be.closeTo(targetY, tolerance)
+        const targetEl = $annotationsScrollContainer[0].closest(selectors.panel).querySelector(`${selectors.textContainer} ${target}`)
+        assertEntryAtTarget($card[0], targetEl, $annotationsScrollContainer[0], tolerance)
       })
     })
   }
 
-  // The cards of the aligned list are absolutely positioned from heights measured before they are
-  // placed, so a card measured at the wrong width - or before a later commit has grown it - is
-  // stacked as if it were shorter than it renders, and the card below ends up drawn over it. Card
-  // heights are font dependent and differ between machines, so the invariant is the ordering, not
-  // any particular top value: every card starts below the bottom of the one above it.
-  const expectNoOverlappingCards = () => {
-    // Only the top level cards are positioned - a nested annotation flows inside the card it
-    // belongs to - so the list wrapper's own children are what has to be checked.
-    cy.get(selectors.annotationsScrollContainer).find('> div > [data-annotation]').should(($cards) => {
-      const boxes = [...$cards]
-        .map((cardEl) => ({
-          id: cardEl.getAttribute('data-annotation').split('/').pop(),
-          top: cardEl.getBoundingClientRect().top,
-          bottom: cardEl.getBoundingClientRect().bottom,
-        }))
-        .sort((a, b) => a.top - b.top)
-
-      boxes.slice(1).forEach((box, index) => {
-        const above = boxes[index]
-        expect(box.top, `${box.id} starts below ${above.id}`).to.be.at.least(above.bottom)
-      })
+  // Clicks the entry of an annotation in the aligned column. An entry that is a member of a group is
+  // reached through the group, which lists its members when clicked.
+  const clickEntry = (annotationCard) => {
+    cy.get(annotationCard).then(($card) => {
+      if (!isGrouped($card[0])) {
+        cy.wrap($card).click({ scrollBehavior: false })
+        return
+      }
+      // a group opens as one card in the detail overlay, where the annotation's row is expanded
+      cy.wrap(itemOf($card[0])).children('button').first().click({ scrollBehavior: false })
+      cy.get(`[data-annotation-row="${$card.attr('data-annotation')}"] > button`).click()
     })
+  }
+
+  const expectNoOverlappingCards = () => {
+    cy.get(selectors.annotationsScrollContainer).should(($annotationsScrollContainer) => assertNoOverlappingItems($annotationsScrollContainer[0]))
   }
 
   // Scrolls "watery part of the world" into the middle of the text and clicks it, which opens the
@@ -270,30 +271,24 @@ describe('Annotation scrolling and alignment', () => {
 
     cy.get(selectors.annotationsScrollContainer).its('0.scrollTop').as('annotationsScrollTopBeforeClick')
 
-    cy.get(card).click({ scrollBehavior: false }).should('have.attr', 'data-selected', 'true')
+    clickEntry(card)
+    cy.get(card).should('have.attr', 'data-selected', 'true')
 
     // Selecting in the annotations view marks the target in the text too.
     cy.get(selectors.textContainer).find(targetSelector)
       .should('have.attr', 'data-annotation-selected', 'true')
 
-    // The text scrolls down to bring the target up to the card.
+    // Scrolling the annotations view has taken the text - the leading one - along, so it already stands
+    // where the card is.
     cy.get(selectors.textContainer).its('0.scrollTop').should('be.greaterThan', 200)
 
-    // Only the text moves: the card stays exactly where the annotations view was scrolled to.
+    // The selection moves nothing: the text already leads, so the annotations view stays where it was.
     cy.get('@annotationsScrollTopBeforeClick').then((scrollTopBeforeClick) => {
       cy.get(selectors.annotationsScrollContainer).its('0.scrollTop')
         .should('equal', scrollTopBeforeClick)
     })
 
-    cy.get(selectors.panel).then(($panel) => {
-      cy.get(selectors.textContainer).find(targetSelector).should(($target) => {
-        const cardEl = Cypress.$(card)[0]
-        const targetY = yInPanel($target[0], $panel[0])
-        const cardY = yInPanel(cardEl, $panel[0])
-
-        expect(targetY, `target y ${targetY} vs card y ${cardY}`).to.be.closeTo(cardY, 1)
-      })
-    })
+    expectCardAlignedWithTarget(card, targetSelector)
   })
 
   it('Should follow a second target clicked further down the text', () => {
@@ -302,6 +297,9 @@ describe('Annotation scrolling and alignment', () => {
     // Start from the end state of the first test: annotations view open, "watery part of the world"
     // selected and aligned in the middle of the panel.
     selectFirstAnnotationInText()
+
+    // The selection opened its card over the entry.
+    cy.get(selectors.detailOverlay).should('be.visible')
 
     // Move on to "Narcissus", a few paragraphs below, and leave it at 75% of the text height so
     // the click happens well away from where the previous selection sat.
@@ -314,17 +312,24 @@ describe('Annotation scrolling and alignment', () => {
       .wait(100)
     cy.get(card).should('not.have.attr', 'data-selected', 'true')
 
+    // The card switched to it, and the annotations view kept following the text underneath.
+    cy.get(selectors.detailOverlay).find(`[data-annotation-row="${apiUrl}/example/book2/page1/rev1/annotation-29"]`).should('exist')
+    expectAnnotationsToFollowText()
+
+    // Closed, the entry stands at its target.
+    closeDetailOverlay()
     expectAnnotationsToFollowText()
     expectCardAlignedWithTarget(secondCard, secondTargetSelector)
 
-    // Now select the target sitting just above it, without scrolling the text first: the card has
-    // to land on exactly the same y position as the target, not merely close to it.
+    // Now select the target sitting just above it, without scrolling the text first: once the
+    // detail overlay is closed again, the entry stands on exactly the same y position as the target.
     cy.get(selectors.textContainer).find(thirdTargetSelector).click({ scrollBehavior: false })
 
     cy.get(thirdCard).should('have.attr', 'data-selected', 'true')
       .wait(100)
     cy.get(secondCard).should('not.have.attr', 'data-selected', 'true')
 
+    closeDetailOverlay()
     expectAnnotationsToFollowText()
     expectCardAlignedWithTarget(thirdCard, thirdTargetSelector, 0)
   })
@@ -389,7 +394,7 @@ describe('Annotation scrolling and alignment', () => {
     // machine's fonts make them.
     cy.get(selectors.annotationsScrollContainer).then(($annotationsScrollContainer) => {
       cy.get(shirtCard).then(($card) => {
-        cy.wrap(yInAnnotations($card[0], $annotationsScrollContainer[0])).as('shirtCardTopBeforeToggle')
+        cy.wrap(yInAnnotations(itemOf($card[0]), $annotationsScrollContainer[0])).as('shirtCardTopBeforeToggle')
       })
     })
 
@@ -412,7 +417,7 @@ describe('Annotation scrolling and alignment', () => {
     cy.get('@shirtCardTopBeforeToggle').then((topBeforeToggle) => {
       cy.get(selectors.annotationsScrollContainer).then(($annotationsScrollContainer) => {
         cy.get(shirtCard).should(($card) => {
-          const top = yInAnnotations($card[0], $annotationsScrollContainer[0])
+          const top = yInAnnotations(itemOf($card[0]), $annotationsScrollContainer[0])
           expect(top, `card top ${top} vs ${topBeforeToggle} before the toggle`)
             .to.be.closeTo(topBeforeToggle, 0.5)
         })
@@ -422,29 +427,39 @@ describe('Annotation scrolling and alignment', () => {
     expectNoOverlappingCards()
   })
 
-  it('Selecting an annotation should scroll the text in second view to its target', () => {
+  it('Selecting an annotation of the second view makes that text the leading one', () => {
     visitItem(chapter1, twoTextViewsConfig)
 
     cy.get(selectors.annotationsToggle).click()
     waitForAnnotations()
 
-    // Neither view has been touched, so the diplomatic text still starts at its top.
-    cy.get(selectors.textContainer).eq(1).its('0.scrollTop').should('equal', 0)
+    // Scroll the diplomatic text until its target stands in the middle of the view ...
+    cy.get(selectors.textContainer).eq(1).then(($text) => {
+      const text = $text[0]
+      const targetEl = text.querySelector(diplomaticMiddleTargetSelector)
+      const targetTop = targetEl.getBoundingClientRect().top - text.getBoundingClientRect().top + text.scrollTop
+      cy.wrap(Math.round(targetTop - text.clientHeight / 2)).as('diplomaticScrollTop')
+    })
+    cy.get('@diplomaticScrollTop').then((diplomaticScrollTop) => {
+      cy.get(selectors.textContainer).eq(1).scrollTo(0, diplomaticScrollTop, { duration: 500 })
 
-    // Park the annotations view halfway down its scrollable height.
-    cy.get(selectors.annotationsScrollContainer).then(($annotationsScrollContainer) => {
-      const annotationsScrollContainer = $annotationsScrollContainer[0]
-      cy.wrap(annotationsScrollContainer).scrollTo(0, (annotationsScrollContainer.scrollHeight - annotationsScrollContainer.clientHeight) / 2, { duration: 1000 })
+      // ... then scroll the transcription to a different position: it leads now, and the annotations view
+      // follows it. Once both texts are at rest the column groups anew for the diplomatic text, which
+      // stands 150px further down: its entry stands at its target again.
+      cy.get(selectors.textContainer).eq(0).scrollTo(0, diplomaticScrollTop - 150, { duration: 500 })
+      cy.get(selectors.annotationsScrollContainer).its('0.scrollTop').should('be.closeTo', diplomaticScrollTop - 150, 1)
+      expectCardAlignedWithTarget(diplomaticMiddleCard, diplomaticMiddleTargetSelector)
+
+      clickEntry(diplomaticMiddleCard)
+      cy.get(diplomaticMiddleCard).should('have.attr', 'data-selected', 'true')
+
+      // The diplomatic text leads: the annotations view takes over its scrollTop. Neither text moves.
+      cy.get(selectors.annotationsScrollContainer).its('0.scrollTop').should('be.closeTo', diplomaticScrollTop, 1)
+      cy.get(selectors.textContainer).eq(1).its('0.scrollTop').should('be.closeTo', diplomaticScrollTop, 1)
+      cy.get(selectors.textContainer).eq(0).its('0.scrollTop').should('be.closeTo', diplomaticScrollTop - 150, 1)
     })
 
-    cy.get(diplomaticMiddleCard).click()
-      .should('have.attr', 'data-selected', 'true')
-      .wait(100)
-
-    // Only the view holding the target moves: the diplomatic text scrolls down to it.
-    cy.get(selectors.textContainer).eq(1).its('0.scrollTop').should('be.greaterThan', 0)
-
-    expectCardAlignedWithTarget(diplomaticMiddleCard, diplomaticMiddleTargetSelector, 0)
+    expectCardAlignedWithTarget(diplomaticMiddleCard, diplomaticMiddleTargetSelector)
   })
 
   it('Should open with the configured annotation already selected, scrolled to and aligned', () => {
@@ -452,29 +467,21 @@ describe('Annotation scrolling and alignment', () => {
     visitItem(chapter2, twoTextViewsConfig + preselectedLazarusConfig)
     waitForAnnotations()
 
-    // 1. The annotations view scrolled down the list to the card instead of staying at the top.
-    cy.get(selectors.annotationsScrollContainer).should(($annotationsScrollContainer) => {
-      const annotationsScrollContainer = $annotationsScrollContainer[0]
-      const cardEl = annotationsScrollContainer.querySelector(lazarusCard)
-      const cardOffsetTop = cardEl.getBoundingClientRect().top - annotationsScrollContainer.getBoundingClientRect().top + annotationsScrollContainer.scrollTop
-
-      expect(annotationsScrollContainer.scrollTop, 'annotations view scrollTop reached the card').to.be.greaterThan(0)
-      expect(annotationsScrollContainer.scrollTop, 'annotations view scrollTop sits within a viewport of the card')
-        .to.be.closeTo(cardOffsetTop, annotationsScrollContainer.clientHeight)
-    })
-
-    // 2. The card is the selected one.
+    // 1. The annotation is the selected one, and its card is open in the detail overlay.
     cy.get(lazarusCard).should('have.attr', 'data-selected', 'true')
-      .wait(100)
+    cy.get(selectors.detailOverlay).find(`[data-annotation-row="${lazarusAnnotationId}"]`).should('exist')
 
-    // 3. The transcription - the view the target lives in - scrolled down to it.
+    // 2. The transcription - the view the target lives in - scrolled down to it.
     cy.get(selectors.textContainer).eq(0).its('0.scrollTop').should('be.greaterThan', 0)
 
-    // 4. The target itself is marked as selected in the text.
+    // 3. The target itself is marked as selected in the text.
     cy.get(selectors.textContainer).eq(0).find(lazarusTargetSelector)
       .should('have.attr', 'data-annotation-selected', 'true')
 
-    // 5. Card and target sit on exactly the same y position.
+    // 4. Once the detail overlay is closed, the annotations view follows the text down to the entry, which sits on
+    // exactly the same y position as its target.
+    closeDetailOverlay()
+    cy.get(selectors.annotationsScrollContainer).its('0.scrollTop').should('be.greaterThan', 0)
     expectCardAlignedWithTarget(lazarusCard, lazarusTargetSelector, 0)
   })
 
@@ -489,9 +496,10 @@ describe('Annotation scrolling and alignment', () => {
     cy.get(selectors.annotationsToggle).click()
     waitForAnnotations()
 
-    // The cross reference hangs off a span inside the annotation body in the annotations view, not off a
-    // target in the text - so the click happens on the card.
-    cy.get(crossRefSourceCard).find(crossRefSpan).click()
+    // The cross reference hangs off a span inside the annotation body, not off a target in the text -
+    // so the click happens in the note of the annotation's card in the detail overlay.
+    clickEntry(crossRefSourceCard)
+    cy.get(selectors.detailOverlay).find(crossRefSpan).click()
 
     // The reference names where it points: the Moby-Dick manifest, item "1".
     cy.get(selectors.popover).should('be.visible').within(() => {
@@ -503,7 +511,7 @@ describe('Annotation scrolling and alignment', () => {
     })
 
     // The popover opens directly below the span it belongs to.
-    cy.get(crossRefSourceCard).find(crossRefSpan).then(($span) => {
+    cy.get(selectors.detailOverlay).find(crossRefSpan).then(($span) => {
       cy.get(selectors.popover).should(($popover) => {
         expect($popover[0].getBoundingClientRect().top, 'popover opens below the span')
           .to.be.greaterThan($span[0].getBoundingClientRect().bottom)
@@ -531,18 +539,17 @@ describe('Annotation scrolling and alignment', () => {
     secondPanel().find(selectors.textContainer).eq(0).find(ishmaelTargetSelector)
       .should('have.attr', 'data-annotation-selected', 'true')
 
-    // f. Both areas left their top, and card and target sit on exactly the same y position.
+    // f. The referenced annotation is open on the new panel's detail overlay. Once that is closed, both
+    // areas have left their top and the entry sits at its target.
+    secondPanel().find(selectors.detailOverlay).find(`[data-annotation-row="${apiUrl}/example/book2/page1/rev1/annotation-1"]`).should('exist')
+    closeDetailOverlay(secondPanel)
     secondPanel().find(selectors.annotationsScrollContainer).its('0.scrollTop').should('be.greaterThan', 100)
     secondPanel().find(selectors.textContainer).eq(0).its('0.scrollTop').should('be.greaterThan', 100)
 
     secondPanel().should(($panel) => {
       const panel = $panel[0]
       const targetEl = panel.querySelectorAll(selectors.textContainer)[0].querySelector(ishmaelTargetSelector)
-      const cardEl = panel.querySelector(ishmaelCard)
-      const targetY = yInPanel(targetEl, panel)
-      const cardY = yInPanel(cardEl, panel)
-
-      expect(cardY, `card y ${cardY} vs target y ${targetY}`).to.be.closeTo(targetY, 0)
+      assertEntryAtTarget(panel.querySelector(ishmaelCard), targetEl, panel.querySelector(selectors.annotationsScrollContainer))
     })
   })
 

@@ -7,6 +7,7 @@ import Loading from '@/components/ui/loading.tsx'
 import { usePanel } from '@/contexts/PanelContext.tsx'
 import { AnnotationsProvider, useAnnotations } from '@/contexts/AnnotationsContext.tsx'
 import { annotationsView } from '@/utils/panel-views.ts'
+import SubAnnotationColumn from '@/components/panel/views/annotations/aligned/SubAnnotationColumn.tsx'
 
 const AnnotationsLoadingOverlay: FC = () => {
   const { alignmentLoading } = useAnnotations()
@@ -32,8 +33,12 @@ const AnnotationsView: FC = () => {
     <div className="relative flex flex-col h-full border-l border-border" data-annotations-view>
       <ErrorBoundary FallbackComponent={AnnotationsViewError} resetKeys={[itemId]}>
         <AnnotationsProvider>
+          {/* the header spans the list and the column of a chosen sub-annotation right of it */}
           { showHeader && <AnnotationsViewHeader /> }
-          <AnnotationsViewContent />
+          <div className="flex min-h-0 flex-1">
+            <AnnotationsViewContent />
+            <SubAnnotationColumn />
+          </div>
           <AnnotationsLoadingOverlay />
         </AnnotationsProvider>
       </ErrorBoundary>

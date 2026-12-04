@@ -1,0 +1,146 @@
+import { FC, useId, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ChevronDown, ChevronRight, CornerDownRight } from 'lucide-react'
+import { useHoverAnnotationsHandlers, useIsAnnotationHovered } from '@/contexts/TextContext.tsx'
+import { useVariantWitnesses } from '@/components/panel/views/annotations/VariantContent.tsx'
+import WitnessChip from '@/components/panel/views/annotations/WitnessChip.tsx'
+import { getAnnotationType } from '@/utils/annotation-data.ts'
+import { cn } from '@/lib/utils.ts'
+import { getAnnotationLabel, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
+import { getFrameClass, SELECTED_FRAME_CLASS } from '@/components/panel/views/annotations/aligned/frame.ts'
+import Note from '@/components/panel/views/annotations/aligned/Note.tsx'
+
+interface Props {
+  annotation: Annotation
+  expanded: boolean
+  // Marks the row while its annotation is hovered elsewhere, e.g. at its target in the text.
+  // Off while the pointer is in the detail overlay, whose own hover would mark every row of a group -
+  // a row the pointer is on still shows its hover.
+  showTextHover?: boolean
+  childrenOf: ChildrenOf
+  onToggle: () => void
+  // With this the open row lists its sub-annotations, each one opening the column that shows
+  // it. Without it the row leaves them to the next column.
+  onOpenChild?: (child: Annotation) => void
+  // the sub-annotation whose column is open
+  openChildId?: string | null
+}
+
+// A sub-annotation listed under a note: opens - or closes - the column that shows it. Open, it is the
+// selected annotation, and the link marks the way from the row to the column.
+const SubAnnotationLink: FC<{ annotation: Annotation, open: boolean, onOpen: () => void }> = ({ annotation, open, onOpen }) => {
+  const { onMouseEnter, onMouseLeave } = useHoverAnnotationsHandlers([annotation.id])
+  const getTypeLabel = useTypeLabel()
+  const typeLabel = getTypeLabel(annotation)
+  const label = useMemo(() => getAnnotationLabel(annotation), [annotation])
+
+  return <li data-sub-annotation-link={annotation.id}>
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-label={getAnnotationTitle(typeLabel, label)}
+      onClick={onOpen}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      className={cn(
+        'flex w-full min-h-8 items-center gap-2 rounded-md border px-1.5 text-left text-sm cursor-pointer',
+        'focus-visible:outline-2 focus-visible:outline-primary',
+        // open is selected; hovered: the 1px border
+        open ? SELECTED_FRAME_CLASS : 'border-transparent hover:border-primary'
+      )}
+    >
+      <CornerDownRight size={14} aria-hidden className="shrink-0 text-muted-foreground" />
+      <span aria-hidden className="shrink-0 text-xs text-muted-foreground">{typeLabel}</span>
+      <span aria-hidden className="min-w-0 flex-1 truncate">{label}</span>
+    </button>
+  </li>
+}
+
+// The content of an annotation: its note and, with onOpenChild, the list of its sub-annotations.
+export const RowBody: FC<{
+  annotation: Annotation
+  childrenOf: ChildrenOf
+  onOpenChild?: (child: Annotation) => void
+  openChildId?: string | null
+  // off where the row header shows the witnesses of a variant already
+  showWitnesses?: boolean
+}> = ({ annotation, childrenOf, onOpenChild, openChildId, showWitnesses = true }) => {
+  const { t } = useTranslation()
+  const children = childrenOf(annotation.id)
+
+  return <>
+    <Note annotation={annotation} showWitnesses={showWitnesses} />
+
+    {onOpenChild && children.length > 0 && <section>
+      <h4 className="mb-1 text-xs font-medium text-muted-foreground">{t('sub_annotations_list', { count: children.length })}</h4>
+      <ul className="flex flex-col gap-0.5">
+        {children.map((child) => <SubAnnotationLink
+          key={child.id}
+          annotation={child}
+          open={openChildId === child.id}
+          onOpen={() => onOpenChild(child)}
+        />)}
+      </ul>
+    </section>}
+  </>
+}
+
+// One annotation in the detail overlay or in a column: a header that expands its note. A row is expanded
+// exactly while it is selected - or a sub-annotation of it is - so it has one look for both: a 2px frame
+// around its header and note. Hovered, it shows a 1px frame.
+const AnnotationRow: FC<Props> = ({ annotation, expanded, showTextHover = true, childrenOf, onToggle, onOpenChild, openChildId }) => {
+  const { onMouseEnter, onMouseLeave } = useHoverAnnotationsHandlers([annotation.id])
+  const isHovered = useIsAnnotationHovered(annotation.id)
+  const getTypeLabel = useTypeLabel()
+  const bodyId = useId()
+  // the pointer is on this row - its hover always shows, overlay or not
+  const [pointerOnRow, setPointerOnRow] = useState(false)
+
+  const typeLabel = getTypeLabel(annotation)
+  const label = useMemo(() => getAnnotationLabel(annotation), [annotation])
+  const children = childrenOf(annotation.id)
+  const isVariant = getAnnotationType(annotation) === 'Variant'
+  const witnesses = useVariantWitnesses(annotation)
+
+  // the pointer is on the row, or - outside of the overlay - its annotation is hovered elsewhere
+  const hovered = pointerOnRow || (showTextHover && isHovered)
+
+  return <li
+    data-annotation-row={annotation.id}
+    data-hovered={hovered || undefined}
+    data-selected={expanded || undefined}
+    onMouseEnter={() => { setPointerOnRow(true); onMouseEnter() }}
+    onMouseLeave={() => { setPointerOnRow(false); onMouseLeave() }}
+    className={cn(
+      'rounded-md border',
+      // selected, else hovered: the 1px border
+      getFrameClass(expanded, hovered, 'border-transparent')
+    )}
+  >
+    <button
+      type="button"
+      aria-expanded={expanded}
+      aria-controls={bodyId}
+      aria-label={getAnnotationTitle(typeLabel, label)}
+      onClick={onToggle}
+      className={cn(
+        'flex w-full min-h-8 items-center gap-2 rounded-md px-1.5 text-left text-sm cursor-pointer',
+        'focus-visible:outline-2 focus-visible:outline-primary'
+      )}
+    >
+      {expanded ? <ChevronDown size={14} aria-hidden className="shrink-0" /> : <ChevronRight size={14} aria-hidden className="shrink-0" />}
+      <span aria-hidden className="shrink-0 text-xs text-muted-foreground">{typeLabel}</span>
+      <span aria-hidden className={cn('min-w-0 flex-1', !expanded && 'truncate')}>{expanded ? '' : label}</span>
+      <span aria-hidden className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+        {isVariant && witnesses.map((witness) => <WitnessChip idno={witness} key={witness} />)}
+        {children.length > 0 && <span>↳ {children.length}</span>}
+      </span>
+    </button>
+
+    {expanded && <div id={bodyId} className="flex flex-col gap-2 px-1.5 pb-2 pt-1">
+      <RowBody annotation={annotation} childrenOf={childrenOf} onOpenChild={onOpenChild} openChildId={openChildId} showWitnesses={!isVariant} />
+    </div>}
+  </li>
+}
+
+export default AnnotationRow

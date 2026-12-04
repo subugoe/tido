@@ -75,7 +75,6 @@ const TextAnnotationsLayer: FC<Props> = ({
     updateAnnotationTypesBySource,
     setDynamicAnnotationTypes,
     annotations,
-    getScroller,
     updateMatchedAnnotationsMap
   } = usePanel()
   // null when this text is not rendered inside a text view (e.g. in the annotations annotations view)
@@ -409,8 +408,6 @@ const TextAnnotationsLayer: FC<Props> = ({
     // This is the deepest annotation target under the click — process it and prevent
     // ancestors from also reacting.
     e.stopPropagation()
-
-    getScroller().setOriginSelection('text')
 
     // The annotations of the clicked target and of its parent targets - the popover sorts them
     // into the areas it shows (cross references, tooltip items, annotations view items). Any target of an

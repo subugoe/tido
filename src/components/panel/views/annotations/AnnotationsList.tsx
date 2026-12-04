@@ -9,7 +9,7 @@ const AnnotationsList: FC = () => {
   const { filteredAnnotations } = useAnnotations()
   const { panelId, selectedAnnotation } = usePanel()
 
-  // Same reaction to a selection as in AlignAnnotationsList: the side the selection did not come
+  // Same reaction to a selection as in AlignedAnnotationsList: the side the selection did not come
   // from moves, so the card and its target end up at the same height. Nothing here goes through the
   // scroller - the annotations view and the text views keep their own scroll positions in this mode, and only
   // a selection moves either of them. The cards sit in the normal document flow, so the annotations view has
