@@ -78,6 +78,7 @@ const CrossRefLink: FC<Props> = ({ crossRefInfo, error, loading, onSelect }) => 
             manifest: crossRefInfo.manifest,
             item: crossRefInfo.item,
             selectedAnnotationId: null,
+            highlightedAnnotation: null,
           },
           panelViews: showAnnotationsOf(contentUrl ? showContent(views, refItem, contentUrl) : views),
         })

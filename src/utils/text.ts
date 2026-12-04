@@ -15,7 +15,8 @@ import {
   SYNC_HIGHLIGHT_STYLE,
   SYNC_TARGET_HOVER_STYLE,
   SYNC_ANNOTATION_ID_ATTRIBUTE,
-  ACTIVE_TARGET_STYLE
+  ACTIVE_TARGET_STYLE,
+  BOOKMARKED_TARGET_STYLE
 } from './constants'
 import { AnnotationsConfig, FilterNodeWithSelection, FilterType, PanelViewState } from '@/types'
 import { getAnnotationType } from '@/utils/annotation-data.ts'
@@ -96,6 +97,14 @@ function addActiveTargetStyle(target: Element) {
 
 function removeActiveTargetStyle(target: Element) {
   target.classList.remove(...ACTIVE_TARGET_STYLE)
+}
+
+function addBookmarkedTargetStyle(target: Element) {
+  target.classList.add(...BOOKMARKED_TARGET_STYLE)
+}
+
+function removeBookmarkedTargetStyle(target: Element) {
+  target.classList.remove(...BOOKMARKED_TARGET_STYLE)
 }
 
 function removeSelectedStyle(target: Element) {
@@ -424,6 +433,8 @@ export {
   addSyncAnnotationId,
   addActiveTargetStyle,
   removeActiveTargetStyle,
+  addBookmarkedTargetStyle,
+  removeBookmarkedTargetStyle,
   getDiscoveredAnnotationTypes,
   getVisibleAnnotationTypes
 }

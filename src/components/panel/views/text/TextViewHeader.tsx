@@ -1,5 +1,6 @@
 import { FC } from 'react'
 import ContentTypesToggle from '@/components/panel/views/text/ContentTypesToggle.tsx'
+import TemporaryHighlight from '@/components/panel/views/text/TemporaryHighlight.tsx'
 import ViewHeader from '@/components/panel/views/ViewHeader.tsx'
 import { usePanel } from '@/contexts/PanelContext.tsx'
 import { useTextView } from '@/contexts/TextViewContext.tsx'
@@ -24,6 +25,8 @@ const TextViewHeader: FC = () => {
   return <ViewHeader data-cy="text-view-header">
     <span className="text-xs font-medium truncate mr-auto" data-cy="text-view-label">{ t(label ?? 'text') }</span>
     { showContentTypeToggles && <ContentTypesToggle /> }
+    {/* right of the content type, while the text has a temporary highlight */}
+    <TemporaryHighlight />
   </ViewHeader>
 }
 

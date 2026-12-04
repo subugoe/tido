@@ -66,6 +66,7 @@ function extractPanelConfig(target: TidoContentStateTarget): BookmarkedPanel {
     manifest: null,
     collection: null,
     selectedAnnotationId: null,
+    highlightedAnnotation: null,
     views: []
   }
 
@@ -74,7 +75,9 @@ function extractPanelConfig(target: TidoContentStateTarget): BookmarkedPanel {
 
     if (t.type === 'Item') {
       result.item = t.id
-      if (t.state?.annotation) result.selectedAnnotationId = t.state.annotation
+      const annotation = t.state?.annotation
+      if (typeof annotation === 'string') result.selectedAnnotationId = annotation
+      else if (annotation && typeof annotation === 'object') result.highlightedAnnotation = annotation
       if (t.state?.views) result.views = t.state.views
     } else if (t.type === 'Manifest') {
       result.manifest = t.id

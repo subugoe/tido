@@ -17,6 +17,8 @@ export const CROSS_REF_REL_STYLE_DURATION = 3000
 export const SYNOPSIS_SELECTED_STYLE = ['bg-synopsis-selected']
 export const SYNOPSIS_HOVER_STYLE = ['bg-synopsis-hover', 'cursor-pointer']
 export const ACTIVE_TARGET_STYLE = ['bg-annotation-selected']
+// the targets of an annotation given whole by a bookmarked state
+export const BOOKMARKED_TARGET_STYLE = ['bg-yellow-200']
 
 export const SYNC_TARGET_HOVER_STYLE = ['!bg-sync-annotation-hover']
 export const SYNC_ANNOTATION_ID_ATTRIBUTE = 'data-sync-annotation-id'

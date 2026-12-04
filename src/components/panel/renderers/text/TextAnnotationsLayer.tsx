@@ -1,7 +1,9 @@
 import { FC, RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  addBookmarkedTargetStyle,
   addCrossRefTargetStyle,
   addSynopsisSelectedStyle,
+  removeBookmarkedTargetStyle,
   removeActiveTargetStyle,
   removeSynopsisSelectedStyle,
   getDiscoveredAnnotationTypes,
@@ -35,6 +37,11 @@ import { useAnnotationPopover } from '@/components/panel/views/annotations/popov
 import { getAnnotationTargets } from '@/utils/annotation-data.ts'
 import { useSynopsisStore } from '@/store/SynopsisStore.tsx'
 import { scrollProgrammatically } from '@/utils/dom.ts'
+
+const NO_TARGETS: string[] = []
+
+// how long the text view is given to settle before it scrolls to the highlighted targets
+const HIGHLIGHT_SCROLL_DELAY = 200
 
 interface Props {
   // the parsed text, already attached to the wrapper
@@ -70,6 +77,7 @@ const TextAnnotationsLayer: FC<Props> = ({
 
   const {
     selectedAnnotation,
+    highlightedAnnotation,
     activeAnnotationTypes,
     setSelectedAnnotation,
     updateAnnotationTypesBySource,
@@ -88,6 +96,14 @@ const TextAnnotationsLayer: FC<Props> = ({
   const activeSynopsisConnection = useSynopsisStore((state) => state.activeSynopsisConnection)
 
   const [matchedMap, setMatchedMap] = useState<MatchedAnnotationsMap>({})
+  // The selectors of the targets the highlighted annotation (given whole by a bookmarked state) has in this text.
+  // A text of a text view keeps them in the view (see TextViewContext), so they outlive switching the content
+  // type and a removed highlight stays removed - an annotation in the annotations view keeps its own.
+  const keepsHighlightInView = sourceType === 'text' && !!textView
+  const [ownHighlightedTargets, setOwnHighlightedTargets] = useState<string[]>(NO_TARGETS)
+  // undefined while the view has no entry for this text yet
+  const viewHighlightedTargets = keepsHighlightInView ? textView.highlightedTargetsBySource[source] : undefined
+  const highlightedTargets = keepsHighlightInView ? (viewHighlightedTargets ?? NO_TARGETS) : ownHighlightedTargets
   // the latest map of the text, null before it has been matched - read when the text is shown again: the
   // state can still be the one of the render before when that happens in the same commit as the matching
   const latestMap = useRef<MatchedAnnotationsMap | null>(null)
@@ -251,6 +267,69 @@ const TextAnnotationsLayer: FC<Props> = ({
       ownTargets.forEach((targetEl) => removeSynopsisSelectedStyle(targetEl))
     }
   }, [activeSynopsisConnection, parsedDom])
+
+  // The highlighted annotation, given whole by a bookmarked state: of its targets only those in this text
+  // count, the others belong to other texts, which highlight their own.
+  // Only once per text in a text view: an entry it has already - the selectors, or none after the user removed
+  // them - is kept.
+  const hasViewEntry = viewHighlightedTargets !== undefined
+  useEffect(() => {
+    if (!parsedDom || !highlightedAnnotation) {
+      if (!keepsHighlightInView) setOwnHighlightedTargets(NO_TARGETS)
+      return
+    }
+    if (keepsHighlightInView && hasViewEntry) return
+
+    const selectors = getAnnotationTargets(highlightedAnnotation)
+      .filter((target) => target && getSource(target).id === source)
+      .map((target) => getSelectorValue(target))
+      .filter((selector): selector is string => !!selector)
+
+    if (keepsHighlightInView) textView.setHighlightedTargets(source, selectors)
+    else setOwnHighlightedTargets(selectors)
+  }, [highlightedAnnotation, parsedDom, source, hasViewEntry])
+
+  useEffect(() => {
+    if (!parsedDom || highlightedTargets.length === 0) return
+    return showHighlightedWords(highlightedTargets)
+  }, [highlightedTargets, parsedDom])
+
+  // Gives the elements of the selectors the bookmarked style and, after a short delay that lets the text
+  // view settle, scrolls the upper most of them to the middle of the text. Returns the function that
+  // removes the style again.
+  function showHighlightedWords(selectors: string[]) {
+    const elements = selectors.flatMap((selector) => {
+      try {
+        // scoped to the text like in matchAnnotations, so the selectors find the same elements
+        return Array.from(parsedDom.querySelectorAll(`:scope ${selector}`)) as HTMLElement[]
+      } catch {
+        reportAnnotationError(source, 'styling', new Error(`Invalid selector of the highlighted annotation: ${selector}`), highlightedAnnotation)
+        return []
+      }
+    })
+
+    elements.forEach((el) => addBookmarkedTargetStyle(el))
+    if (sourceType === 'text') textView?.setHighlightedTargetsCount(elements.length)
+
+    const scrollTimeout = setTimeout(() => {
+      const scrollContainer = parsedDom.closest('[data-text-container]') as HTMLElement | null
+      if (!scrollContainer || elements.length === 0) return
+
+      const containerRect = scrollContainer.getBoundingClientRect()
+      const upperMostRect = elements
+        .map((el) => el.getBoundingClientRect())
+        .reduce((upperMost, rect) => rect.top < upperMost.top ? rect : upperMost)
+      // the middle of the target lands at the middle of the text view
+      const offset = upperMostRect.top - containerRect.top - (containerRect.height - upperMostRect.height) / 2
+      scrollProgrammatically(scrollContainer, scrollContainer.scrollTop + offset)
+    }, HIGHLIGHT_SCROLL_DELAY)
+
+    return () => {
+      clearTimeout(scrollTimeout)
+      elements.forEach((el) => removeBookmarkedTargetStyle(el))
+      if (sourceType === 'text') textView?.setHighlightedTargetsCount(0)
+    }
+  }
 
   // What a target looks like depends on the hover, which changes on every pointer move - but which
   // targets exist, which ones sit inside which, and which ones may not be highlighted do not. That

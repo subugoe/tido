@@ -56,6 +56,9 @@ interface PanelContextType {
   annotations: Annotation[] | null,
   selectedAnnotation: SelectedAnnotation | null,
   setSelectedAnnotation: (value: SelectedAnnotation | null) => void
+  // An annotation given whole by a bookmarked state: each text highlights its targets in it and scrolls to them
+  highlightedAnnotation: Annotation | null
+  setHighlightedAnnotation: (value: Annotation | null) => void
   showTextOptions: boolean,
   setShowTextOptions: (value: boolean) => void,
   usePanelTranslation: () =>  UseTranslationResponse<'common', undefined>
@@ -124,6 +127,7 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
   const [dynamicAnnotationTypes, setDynamicAnnotationTypes] = useState<DynamicAnnotationType[]>([])
   const [showTextOptions, setShowTextOptions] = useState(false)
   const [annotations, setAnnotations] = useState<Annotation[] | null>(null)
+  const [highlightedAnnotation, setHighlightedAnnotation] = useState<Annotation | null>(null)
   const [witnesses, setWitnesses] = useState<WitnessWithColor[]>([])
   const [selectedWitnesses, setSelectedWitnesses] = useState<WitnessWithColor[]>([])
   const [annotationsMode, setAnnotationsMode] = useState<AnnotationsMode>(annotationsConfig.singleMode ?? annotationsConfig.defaultMode)
@@ -172,6 +176,7 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
     setSyncedTargetsMap({})
     setSyncedTargets([])
     setSelectedAnnotation(null)
+    setHighlightedAnnotation(config.highlightedAnnotation ?? null)
 
     if (!annotationsConfig.filters) {
       // Clear the per-text discovered types so a new item starts from a clean slate; the visible filter
@@ -472,6 +477,8 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
       annotations,
       selectedAnnotation: panelState.selectedAnnotation,
       setSelectedAnnotation,
+      highlightedAnnotation,
+      setHighlightedAnnotation,
       showTextOptions,
       setShowTextOptions,
       usePanelTranslation,

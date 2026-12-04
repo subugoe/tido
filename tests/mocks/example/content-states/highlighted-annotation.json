@@ -1,0 +1,61 @@
+{
+  "type": "Annotation",
+  "motivation": ["contentState"],
+  "target": [
+    {
+      "id": "http://localhost:8181/example/items/book2-page1.json",
+      "type": "Item",
+      "state": {
+        "annotation": {
+          "id": "http://localhost:8181/example/book2/page1/bookmarked-annotation-1",
+          "type": "Annotation",
+          "body": {
+            "type": "TextualBody",
+            "value": "Images of water and the sea that run through the first chapter.",
+            "format": "text/plain"
+          },
+          "target": [
+            {
+              "source": "http://localhost:8181/example/html/book2-page1_transcription.html",
+              "selector": { "type": "CssSelector", "value": "#narcissus" },
+              "format": "text/html"
+            },
+            {
+              "source": "http://localhost:8181/example/html/book2-page1_transcription.html",
+              "selector": { "type": "CssSelector", "value": "#great-whale" },
+              "format": "text/html"
+            },
+            {
+              "source": "http://localhost:8181/example/html/book2-page1_transcription.html",
+              "selector": { "type": "CssSelector", "value": "#hooded-phantom" },
+              "format": "text/html"
+            },
+            {
+              "source": { "id": "http://localhost:8181/example/html/book2-page1_diplomatic.html" },
+              "selector": { "type": "CssSelector", "value": "#para14" },
+              "format": "text/html"
+            },
+            {
+              "source": "http://localhost:8181/example/html/book2-page1_diplomatic.html",
+              "selector": { "type": "CssSelector", "value": "#dipl-phantom" },
+              "format": "text/html"
+            },
+            {
+              "source": "http://localhost:8181/example/html/book2-page2_transcription.html",
+              "selector": { "type": "CssSelector", "value": "#new-bedford" },
+              "format": "text/html"
+            }
+          ]
+        }
+      },
+      "partOf": {
+        "id": "http://localhost:8181/example/manifests/book2.json",
+        "type": "Manifest",
+        "partOf": {
+          "id": "http://localhost:8181/example/collections/example.json",
+          "type": "Collection"
+        }
+      }
+    }
+  ]
+}

@@ -523,7 +523,9 @@ export async function mergeAndValidateConfig(
           let manifestIndex: number | null = null
           let itemIndex: number | null = null
 
-          const { collection, manifest, item, selectedAnnotationId, views: bookmarkedViews } = extractPanelConfig(target)
+          const { collection, manifest, item, selectedAnnotationId, highlightedAnnotation, views: bookmarkedViews } = extractPanelConfig(target)
+
+          console.log('highlighted annotation in Panel', highlightedAnnotation)
 
           if (!collection) return null
 
@@ -561,6 +563,7 @@ export async function mergeAndValidateConfig(
             ...(itemIndex > -1 && { item }),
             ...(manifestIndex > -1 && { manifest }),
             ...(selectedAnnotationId && { selectedAnnotationId }),
+            ...(highlightedAnnotation && { highlightedAnnotation }),
             ...(resultViews && { views: resultViews })
           }
         }))

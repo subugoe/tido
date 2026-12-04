@@ -28,9 +28,30 @@ type State = {
   loadingText: boolean
   setLoadingText: (value: boolean) => void
   visible: boolean
+  // The selectors of the targets the highlighted annotation of the panel (given whole by a bookmarked state) has
+  // in each text of the view, by its content url. Kept here, and not in the text, so they outlive switching the
+  // content type: a highlight the user removed stays removed when the text is shown again. A text without an
+  // entry has not been looked at yet - its annotations layer sets the entry once it has the text.
+  highlightedTargetsBySource: {[contentUrl: string]: string[]}
+  setHighlightedTargets: (contentUrl: string, selectors: string[]) => void
+  // empties the highlighted targets of the text shown, for good
+  removeHighlightedTargets: () => void
+  // whether the text shown has highlighted targets - the badge and the button that removes them are shown
+  showRemoveTemporaryHighlightButton: boolean
+  // how many elements of the text the temporary highlight marks - a selector can match several, or none
+  highlightedTargetsCount: number
+  setHighlightedTargetsCount: (value: number) => void
 }
 
 const TextViewContext = createContext<State>(null)
+
+interface HighlightedTargetsState {
+  // the highlighted annotation the entries were made for
+  annotation: Annotation | null
+  bySource: {[contentUrl: string]: string[]}
+}
+
+const NO_HIGHLIGHTED_TARGETS: {[contentUrl: string]: string[]} = {}
 
 export const TextViewProvider = ({
   viewKey,
@@ -41,7 +62,7 @@ export const TextViewProvider = ({
   visible: boolean
   children: ReactNode
 }) => {
-  const { panelState, loading: loadingPanel, usePanelTranslation, updatePanel, annotationsError } = usePanel()
+  const { panelState, loading: loadingPanel, usePanelTranslation, updatePanel, annotationsError, highlightedAnnotation } = usePanel()
   const view = panelState.panelViews.find(v => v.key === viewKey)
   const { activeContentType, label } = view ?? {}
   const showContentTypesToggle = view?.showContentTypesToggle ?? true
@@ -78,6 +99,30 @@ export const TextViewProvider = ({
   contentRef.current = content
   const { url: activeContentUrl, text } = content
   const [loadingText, setLoadingText] = useState(false)
+  // The entries belong to the highlighted annotation they were made for - a new one (a new bookmark) starts over,
+  // and with none (the panel went to another item) there are no highlighted targets at all.
+  const [highlighted, setHighlighted] = useState<HighlightedTargetsState>({ annotation: null, bySource: {} })
+  const highlightedAnnotationRef = useRef(highlightedAnnotation)
+  highlightedAnnotationRef.current = highlightedAnnotation
+  const highlightedTargetsBySource = highlightedAnnotation && highlighted.annotation === highlightedAnnotation
+    ? highlighted.bySource
+    : NO_HIGHLIGHTED_TARGETS
+
+  const setHighlightedTargets = useCallback((contentUrl: string, selectors: string[]) => {
+    const annotation = highlightedAnnotationRef.current
+    if (!annotation || !contentUrl) return
+    setHighlighted(prev => ({
+      annotation,
+      bySource: { ...(prev.annotation === annotation ? prev.bySource : {}), [contentUrl]: selectors }
+    }))
+  }, [])
+
+  const removeHighlightedTargets = useCallback(() => {
+    setHighlightedTargets(contentRef.current.url, [])
+  }, [setHighlightedTargets])
+
+  const showRemoveTemporaryHighlightButton = (highlightedTargetsBySource[activeContentUrl]?.length ?? 0) > 0
+  const [highlightedTargetsCount, setHighlightedTargetsCount] = useState(0)
 
   // The content url of the active item for the active content type. Depending on this value (instead
   // of only on the panel loading state) makes the text reload whenever the item actually changes -
@@ -169,7 +214,13 @@ export const TextViewProvider = ({
       text,
       loadingText,
       setLoadingText,
-      visible
+      visible,
+      highlightedTargetsBySource,
+      setHighlightedTargets,
+      removeHighlightedTargets,
+      showRemoveTemporaryHighlightButton,
+      highlightedTargetsCount,
+      setHighlightedTargetsCount
     }}>
       {children}
     </TextViewContext.Provider>
