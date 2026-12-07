@@ -7,6 +7,8 @@ import {
   configureViews,
   resolveViews,
   showContent,
+  openContents,
+  viewsOpeningContents,
   shownViews,
   textSources,
   visibleTextSources,
@@ -147,6 +149,60 @@ describe('chooseContentType', () => {
     const chosen = chooseContentType(views, 1, 'edited')
     expect(chosen[1]).toMatchObject({ activeContentType: 'edited', preferredContentType: 'edited' })
     expect(chosen[0]).toBe(views[0])
+  })
+})
+
+describe('openContents', () => {
+  it('leaves a content shown by a visible view as it is', () => {
+    const views = resolve([text({ contentTypes: ['transcription'] })], page1)
+    expect(openContents(views, page1, [url('page1', 'transcription')])).toBe(views)
+  })
+
+  it('makes a hidden view showing the content visible', () => {
+    const views = resolve([text({ contentTypes: ['transcription'] }), text({ contentTypes: ['edited'], visible: false })], page1)
+    expect(pick(openContents(views, page1, [url('page1', 'edited')]))).toEqual([
+      { key: 0, view: 'text', activeContentType: 'transcription', visible: true },
+      { key: 1, view: 'text', activeContentType: 'edited', visible: true },
+    ])
+  })
+
+  it('appends a text view for a content no view shows - without switching a view offering its content type', () => {
+    const views = resolve([text()], page1)
+    const opened = openContents(views, page1, [url('page1', 'transcription'), url('page1', 'edited')])
+    expect(opened[0]).toBe(views[0])
+    expect(opened).toHaveLength(2)
+    expect(opened[1]).toMatchObject({
+      key: 1, view: 'text', appended: true, label: 'edited', visible: true,
+      activeContentType: 'edited', preferredContentType: 'edited',
+    })
+  })
+
+  it('leaves out contents the item does not have', () => {
+    const views = resolve([text()], page1)
+    expect(openContents(views, page1, [url('page2', 'edited'), 'https://example.org/unknown.html'])).toBe(views)
+  })
+})
+
+describe('viewsOpeningContents', () => {
+  it('keeps the configured views when they show the contents already', () => {
+    const configured = [text({ activeContentType: 'transcription' }), text({ activeContentType: 'edited' })]
+    expect(viewsOpeningContents({ configured, hideEmptyViews: [] }, page1, [url('page1', 'edited')])).toBe(configured)
+  })
+
+  it('appends a text view for a content the configured views do not show', () => {
+    const configured = [text({ contentTypes: ['transcription'] }), annotations()]
+    const views = viewsOpeningContents({ configured, hideEmptyViews: [] }, page1, [url('page1', 'transcription'), url('page1', 'edited')])
+    expect(views).toHaveLength(3)
+    expect(views[0]).toMatchObject({ view: 'text', contentTypes: ['transcription'], visible: true })
+    expect(views[2]).toMatchObject({ view: 'text', label: 'edited', activeContentType: 'edited', visible: true })
+    expect(pick(resolve(views, page1)).map(v => v.activeContentType)).toEqual(['transcription', undefined, 'edited'])
+  })
+
+  it('makes a hidden configured view showing the content visible', () => {
+    const configured = [text({ activeContentType: 'transcription' }), text({ activeContentType: 'edited', visible: false })]
+    const views = viewsOpeningContents({ configured, hideEmptyViews: [] }, page1, [url('page1', 'edited')])
+    expect(views).toHaveLength(2)
+    expect(views[1]).toMatchObject({ visible: true, activeContentType: 'edited' })
   })
 })
 

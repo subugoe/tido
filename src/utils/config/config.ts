@@ -4,11 +4,11 @@ import enTranslations from '../../../public/translations/en.json'
 import deTranslations from '../../../public/translations/de.json'
 import { TidoConfig, PanelConfig, PanelView, TidoContentState, TidoContentStateTarget } from '@/types'
 import { apiRequest } from '@/utils/api.ts'
-import { decodeState, extractPanelConfig, hasContentState, isUrl } from '@/utils/bookmarking.ts'
+import { decodeState, extractPanelConfig, getHighlightedContentUrls, hasContentState, isUrl } from '@/utils/bookmarking.ts'
 import { useDataStore } from '@/store/DataStore.tsx'
 import { TFunction } from 'i18next'
 import { translateError } from '@/utils/custom-error.ts'
-import { applyViewOverrides, showAnnotations } from '@/utils/panel-views.ts'
+import { applyViewOverrides, showAnnotations, viewsOpeningContents } from '@/utils/panel-views.ts'
 
 type ValidationResult<T> = {
   result: T;
@@ -523,7 +523,9 @@ export async function mergeAndValidateConfig(
           let manifestIndex: number | null = null
           let itemIndex: number | null = null
 
-          const { collection, manifest, item, selectedAnnotationId, views: bookmarkedViews } = extractPanelConfig(target)
+          const { collection, manifest, item, selectedAnnotationId, highlightedAnnotation, views: bookmarkedViews } = extractPanelConfig(target)
+
+          console.log('highlighted annotation in Panel', highlightedAnnotation)
 
           if (!collection) return null
 
@@ -549,18 +551,30 @@ export async function mergeAndValidateConfig(
 
           // The bookmark overrides the views of the panel config, local first - else the global panelViews. The
           // widths and the rules of the panel are not part of the bookmark, so they come from the panel config.
-          const { views: panelViewsConfig, viewsWidthRatio, showViewportWidth, hideEmptyViews } = panels.result?.[i] ?? {}
+          const { views: panelViewsConfig, viewsWidthRatio, showViewportWidth, hideEmptyViews: panelHideEmptyViews } = panels.result?.[i] ?? {}
           const configuredViews = panelViewsConfig?.length > 0 ? panelViewsConfig : panelViews.result
-          const resultViews = bookmarkedViews.length > 0 ? applyViewOverrides(configuredViews, bookmarkedViews) : panelViewsConfig
+          let resultViews = bookmarkedViews.length > 0 ? applyViewOverrides(configuredViews, bookmarkedViews) : panelViewsConfig
+
+          // The texts of the item the highlighted annotation targets are opened in the panel, also when its views do
+          // not show them: a view showing one becomes visible, else a text view showing it is appended.
+          if (highlightedAnnotation && itemIndex > -1) {
+            const itemData = await useDataStore.getState().initItem(item)
+            const opened = viewsOpeningContents({
+              configured: resultViews ?? configuredViews,
+              hideEmptyViews: panelHideEmptyViews ?? hideEmptyViews.result
+            }, itemData, getHighlightedContentUrls(highlightedAnnotation))
+            if (opened !== (resultViews ?? configuredViews)) resultViews = opened
+          }
 
           return {
             collection,
             ...(viewsWidthRatio && { viewsWidthRatio }),
             ...(showViewportWidth && { showViewportWidth }),
-            ...(hideEmptyViews && { hideEmptyViews }),
+            ...(panelHideEmptyViews && { hideEmptyViews: panelHideEmptyViews }),
             ...(itemIndex > -1 && { item }),
             ...(manifestIndex > -1 && { manifest }),
             ...(selectedAnnotationId && { selectedAnnotationId }),
+            ...(highlightedAnnotation && { highlightedAnnotation }),
             ...(resultViews && { views: resultViews })
           }
         }))

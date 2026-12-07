@@ -1,5 +1,7 @@
 import { viewOverrides } from '@/utils/panel-views.ts'
-import { PanelConfig, PanelView, TidoContentState, TidoContentStatePanelState, TidoContentStateTarget } from '@/types'
+import { HighlightedMap, ViewText, PanelConfig, PanelView, TidoContentState, TidoContentStatePanelState, TidoContentStateTarget } from '@/types'
+import { getAnnotationTargets } from '@/utils/annotation-data.ts'
+import { getSelectorValue, getSource } from '@/utils/annotations.ts'
 
 function hasContentState() {
   const params = new URL(window.location.href).searchParams
@@ -66,6 +68,7 @@ function extractPanelConfig(target: TidoContentStateTarget): BookmarkedPanel {
     manifest: null,
     collection: null,
     selectedAnnotationId: null,
+    highlightedAnnotation: null,
     views: []
   }
 
@@ -74,7 +77,9 @@ function extractPanelConfig(target: TidoContentStateTarget): BookmarkedPanel {
 
     if (t.type === 'Item') {
       result.item = t.id
-      if (t.state?.annotation) result.selectedAnnotationId = t.state.annotation
+      const annotation = t.state?.annotation
+      if (typeof annotation === 'string') result.selectedAnnotationId = annotation
+      else if (annotation && typeof annotation === 'object') result.highlightedAnnotation = annotation
       if (t.state?.views) result.views = t.state.views
     } else if (t.type === 'Manifest') {
       result.manifest = t.id
@@ -89,6 +94,45 @@ function extractPanelConfig(target: TidoContentStateTarget): BookmarkedPanel {
 
   traverse(target)
   return result
+}
+
+// The targets of the highlighted annotation that can be highlighted: those with a text and a selector
+function highlightedTargets(annotation: Annotation): { contentUrl: string, selector: string }[] {
+  return getAnnotationTargets(annotation)
+    .filter((target) => !!target)
+    .map((target) => ({ contentUrl: getSource(target)?.id, selector: getSelectorValue(target) }))
+    .filter((target) => !!target.contentUrl && !!target.selector)
+}
+
+// the content urls of the texts the highlighted annotation targets, each one once
+function getHighlightedContentUrls(annotation: Annotation): string[] {
+  return [...new Set(highlightedTargets(annotation).map(({ contentUrl }) => contentUrl))]
+}
+
+// the key of a text in the display of the highlighted map: its view and its content url
+function highlightKey({ viewKey, contentUrl }: ViewText): string {
+  return `${viewKey}|${contentUrl}`
+}
+
+// The highlighted map of an annotation given by a bookmarked state: the texts the panel shows at first - each one
+// in its view - show the highlight when the annotation targets them (the panel views of the bookmarked state open
+// all of them, see viewsOpeningContents in config.ts). Only these: a text not in the map (another content type of a view) never shows it.
+function createHighlightedMap(annotation: Annotation, shownTexts: ViewText[]): HighlightedMap {
+  const targetedUrls = new Set(highlightedTargets(annotation).map(({ contentUrl }) => contentUrl))
+  const display: HighlightedMap['display'] = {}
+  shownTexts
+    .filter(({ contentUrl }) => targetedUrls.has(contentUrl))
+    .forEach((text) => { display[highlightKey(text)] = true })
+  return { annotation, display }
+}
+
+// The selectors of the targets to highlight in the text of the view - none for a text that is not in the map, with
+// both its view and its content url, or that the highlight was removed from
+function getHighlightedSelectors(map: HighlightedMap | null, viewKey: number, contentUrl: string | null): string[] {
+  if (!map || !contentUrl || !map.display[highlightKey({ viewKey, contentUrl })]) return []
+  return highlightedTargets(map.annotation)
+    .filter((target) => target.contentUrl === contentUrl)
+    .map((target) => target.selector)
 }
 
 function createContentState(panelStates: PanelState[]): TidoContentState {
@@ -133,5 +177,9 @@ export {
   decodeState,
   encodeState,
   extractPanelConfig,
-  createContentState
+  createContentState,
+  createHighlightedMap,
+  getHighlightedContentUrls,
+  getHighlightedSelectors,
+  highlightKey
 }

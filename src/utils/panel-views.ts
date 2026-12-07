@@ -95,6 +95,19 @@ export function viewsShowingContent(
   return applyViewOverrides(configured, viewOverrides(contentUrl ? showContent(views, item, contentUrl) : views))
 }
 
+// The panel views of a panel opened from a bookmarked state with a highlighted annotation: the configured views,
+// opening the contents of the item the annotation targets (see openContents) - the views not showing them become
+// visible, missing ones are appended. The configured views as they are when nothing has to be opened.
+export function viewsOpeningContents(
+  { configured, hideEmptyViews }: Pick<ResolveViewsInput, 'configured' | 'hideEmptyViews'>,
+  item: Item,
+  contentUrls: string[],
+): PanelView[] {
+  const views = resolveViews({ configured, hideEmptyViews, item })
+  const opened = openContents(views, item, contentUrls)
+  return opened === views ? configured : applyViewOverrides(configured, viewOverrides(opened))
+}
+
 // an item has an image to display when its first image has a url. No images key, an empty array or an image without url count as no image
 export function hasImage(item: Item | null): boolean {
   return !!item?.images?.[0]?.id
@@ -233,6 +246,27 @@ export function showContent(views: PanelViewState[], item: Item, contentUrl: str
 
   const key = Math.max(-1, ...views.map(view => view.key)) + 1
   return [...views, appendedView(key, contentType, getContentTypes(item.contents ?? []), { visible: true, preferredContentType: contentType })]
+}
+
+// Opens the contents of the item in the panel, for the texts a highlighted annotation targets: a content shown by
+// a visible text view stays as it is, one shown by a hidden view makes that view visible, else a text view showing
+// it is appended. No view switches its content type - the texts it shows stay open. Contents the item does not
+// have are left out.
+export function openContents(views: PanelViewState[], item: Item, contentUrls: string[]): PanelViewState[] {
+  const itemContentTypes = getContentTypes(item.contents ?? [])
+
+  return contentUrls.reduce((result, contentUrl) => {
+    const content = item.contents?.find(c => c.id === contentUrl)
+    if (!content || !itemContentTypes.includes(getContentType(content))) return result
+
+    const showing = textSources({ panelViews: result, item }).filter(s => s.contentUrl === contentUrl)
+    if (showing.some(s => s.visible)) return result
+    if (showing.length > 0) return result.map(view => view.key === showing[0].viewKey ? { ...view, visible: true } : view)
+
+    const contentType = getContentType(content)
+    const key = Math.max(-1, ...result.map(view => view.key)) + 1
+    return [...result, appendedView(key, contentType, itemContentTypes, { visible: true, preferredContentType: contentType })]
+  }, views)
 }
 
 // The views a panel shows on its current item - all but the omitted ones, visible or not

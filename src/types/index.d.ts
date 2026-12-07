@@ -218,12 +218,28 @@ declare global {
   }
 }
 
+// The annotation given whole by a bookmarked state, and per text it targets whether its targets are highlighted
+// there - true until the user removes the highlight from the text. A text is keyed by its view and its content url
+// (see highlightKey): two views can show the same content, each one keeps its own highlight.
+export interface HighlightedMap {
+  annotation: Annotation
+  display: {[viewAndContentUrl: string]: boolean}
+}
+
+// a text shown in a text view of a panel
+export interface ViewText {
+  viewKey: number
+  contentUrl: string
+}
+
 export interface PanelConfig {
   collection: string
   manifest?: string
   item?: string,
   views?: PanelView[]
   selectedAnnotationId?: string
+  // an annotation given whole by a bookmarked state - its targets are highlighted in the texts of the panel
+  highlightedAnnotation?: Annotation
   showSynopsisNavigation?: boolean
   // the width of each view relative to the others, one value per view: [1, 3] gives the first view
   // 1/4 and the second 3/4 of the room the views take in the panel
@@ -385,7 +401,9 @@ export interface TidoContentStatePanelState {
   // the views of the panel by view key, as partials of the panel views they override. Their activeContentType
   // is the preferred content type of the view.
   views?: Partial<PanelView>[]
-  annotation?: string
+  // the id of an annotation of the item, which is selected - or an annotation given whole, whose targets
+  // are highlighted
+  annotation?: string | Annotation
 }
 
 // "config" refers to a selectedAnnotationId given in the config, "bookmarking" to a selection

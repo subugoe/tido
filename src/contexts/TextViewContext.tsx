@@ -5,8 +5,14 @@ import { usePanel } from '@/contexts/PanelContext.tsx'
 import { useErrorBoundary } from 'react-error-boundary'
 import { logError } from '@/utils/custom-error.ts'
 import { chooseContentType, textSources } from '@/utils/panel-views.ts'
+import { getHighlightedSelectors } from '@/utils/bookmarking.ts'
+import { addBookmarkedTargetStyle, removeBookmarkedTargetStyle } from '@/utils/text.ts'
+import { scrollProgrammatically } from '@/utils/dom.ts'
+import { reportAnnotationError } from '@/utils/annotation-errors.ts'
 
 type State = {
+  // the key of the view in the panel
+  viewKey: number
   // translation keys of the problems found for this text, each one listed once
   textWarnings: string[]
   addTextWarning: (key: string) => void
@@ -28,9 +34,18 @@ type State = {
   loadingText: boolean
   setLoadingText: (value: boolean) => void
   visible: boolean
+  // the element holding the rendered text - set by the renderer once the text is in the document
+  setRenderedText: (text: Element) => void
+  // how many elements of the text the temporary highlight marks - a selector can match several, or none
+  highlightedTargetsCount: number
 }
 
 const TextViewContext = createContext<State>(null)
+
+const NO_TARGETS: string[] = []
+
+// how long the text view is given to settle before it scrolls to the highlighted targets
+const HIGHLIGHT_SCROLL_DELAY = 200
 
 export const TextViewProvider = ({
   viewKey,
@@ -41,7 +56,15 @@ export const TextViewProvider = ({
   visible: boolean
   children: ReactNode
 }) => {
-  const { panelState, loading: loadingPanel, usePanelTranslation, updatePanel, annotationsError } = usePanel()
+  const {
+    panelState,
+    loading: loadingPanel,
+    usePanelTranslation,
+    updatePanel,
+    annotationsError,
+    highlightedMap,
+    hideHighlight
+  } = usePanel()
   const view = panelState.panelViews.find(v => v.key === viewKey)
   const { activeContentType, label } = view ?? {}
   const showContentTypesToggle = view?.showContentTypesToggle ?? true
@@ -78,6 +101,60 @@ export const TextViewProvider = ({
   contentRef.current = content
   const { url: activeContentUrl, text } = content
   const [loadingText, setLoadingText] = useState(false)
+  const [renderedText, setRenderedText] = useState<Element | null>(null)
+  const [tempHighlightedTargets, setTempHighlightedTargets] = useState<string[]>(NO_TARGETS)
+  // Each text gets the targets of the highlighted annotation it contains once it is rendered (loadingText is
+  // false again, see TextViewContent), as long as the highlighted map displays them in it - of the targets only
+  // those in this text count, the others belong to other texts, which highlight their own.
+  useEffect(() => {
+    if (loadingText) {
+      setTempHighlightedTargets(NO_TARGETS)
+      return
+    }
+
+    const selectors = getHighlightedSelectors(highlightedMap, viewKey, activeContentUrl)
+    setTempHighlightedTargets(selectors.length > 0 ? selectors : NO_TARGETS)
+  }, [highlightedMap, viewKey, activeContentUrl, loadingText])
+
+  const [highlightedTargetsCount, setHighlightedTargetsCount] = useState(0)
+
+  // Gives the elements of the highlighted targets the bookmarked style and, after a short delay that lets the text
+  // view settle, scrolls the upper most of them to the middle of the text. The cleanup removes the style again.
+  useEffect(() => {
+    if (!renderedText || tempHighlightedTargets.length === 0) return
+
+    const elements = tempHighlightedTargets.flatMap((selector) => {
+      try {
+        // scoped to the text like in matchAnnotations, so the selectors find the same elements
+        return Array.from(renderedText.querySelectorAll(`:scope ${selector}`)) as HTMLElement[]
+      } catch {
+        reportAnnotationError(activeContentUrl, 'styling', new Error(`Invalid selector of the highlighted annotation: ${selector}`), highlightedMap?.annotation)
+        return []
+      }
+    })
+
+    elements.forEach((el) => addBookmarkedTargetStyle(el))
+    setHighlightedTargetsCount(elements.length)
+
+    const scrollTimeout = setTimeout(() => {
+      const scrollContainer = renderedText.closest('[data-text-container]') as HTMLElement | null
+      if (!scrollContainer || elements.length === 0) return
+
+      const containerRect = scrollContainer.getBoundingClientRect()
+      const upperMostRect = elements
+        .map((el) => el.getBoundingClientRect())
+        .reduce((upperMost, rect) => rect.top < upperMost.top ? rect : upperMost)
+      // the middle of the target lands at the middle of the text view
+      const offset = upperMostRect.top - containerRect.top - (containerRect.height - upperMostRect.height) / 2
+      scrollProgrammatically(scrollContainer, scrollContainer.scrollTop + offset)
+    }, HIGHLIGHT_SCROLL_DELAY)
+
+    return () => {
+      clearTimeout(scrollTimeout)
+      elements.forEach((el) => removeBookmarkedTargetStyle(el))
+      setHighlightedTargetsCount(0)
+    }
+  }, [tempHighlightedTargets, renderedText])
 
   // The content url of the active item for the active content type. Depending on this value (instead
   // of only on the panel loading state) makes the text reload whenever the item actually changes -
@@ -149,11 +226,14 @@ export const TextViewProvider = ({
 
   // A choice of the user: it becomes the preferred content type of the view, kept on every following item
   function setActiveContentType(type: string) {
+    // the text switched away from no longer shows the highlight - the new text shows its own once it is rendered
+    if (type !== activeContentType && activeContentUrl) hideHighlight([{ viewKey, contentUrl: activeContentUrl }])
     updatePanel({ panelViews: chooseContentType(panelState.panelViews, viewKey, type) })
   }
 
   return (
     <TextViewContext.Provider value={{
+      viewKey,
       textWarnings,
       addTextWarning,
       removeTextWarning,
@@ -169,7 +249,9 @@ export const TextViewProvider = ({
       text,
       loadingText,
       setLoadingText,
-      visible
+      visible,
+      setRenderedText,
+      highlightedTargetsCount
     }}>
       {children}
     </TextViewContext.Provider>

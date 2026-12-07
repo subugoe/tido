@@ -72,7 +72,7 @@ function useManifestSwitcher(): ManifestSwitcher {
     if (!item) return
 
     setShowItemDropdown(false)
-    await init({ ...panelState.config, manifest: targetManifest.id, item: item.id, selectedAnnotationId: null })
+    await init({ ...panelState.config, manifest: targetManifest.id, item: item.id, selectedAnnotationId: null, highlightedAnnotation: null })
   }, [selectedManifest, panelState, init])
 
   const onManifestSelect = useCallback(async (manifestId: string) => {
