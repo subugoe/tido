@@ -58,6 +58,7 @@
     "@types/react": "^19.1.16",
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.2.0",
+    "@vitest/coverage-v8": "^3.2.7",
     "allotment": "^1.20.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -117,6 +118,7 @@
     "preview:examples": "npm run build:test && cp -r dist/. examples/dist/ && node .build/copy-api-mocks.js && node .build/generate-config-html.js --fragment > examples/config-reference.html && npm run examples",
     "test": "start-server-and-test preview:examples 2222 cypress:headless",
     "test:unit": "vitest run",
+    "test:unit:coverage": "vitest run --coverage",
     "ui": "node ./build/shadcn.js",
     "changelog": "commit-and-tag-version",
     "toc": "doctoc README.md"

@@ -2,6 +2,7 @@
 .thumbs.db
 .npmrc
 node_modules
+coverage
 tests/cypress/screenshots
 tests/cypress/videos
 tests/cypress/downloads

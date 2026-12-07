@@ -66,7 +66,7 @@ sudo apt-get install -y libgtk-3-0 libgbm-dev libnotify-dev libxss1 libasound2 l
 
 ## Known quirks
 
-- `.nvmrc` says v18, CI runs v20 + v22
+- `.nvmrc` says v24 (local dev); CI matrix runs Node 24 and 26; GitHub Pages builds on 24
 - `npm run lint` currently produces ~84 lines of warnings (mostly `exhaustive-deps`) — not blocking
 - `typecheck` passed cleanly
 - Branching: git flow, feature branches off `develop`, PRs to `develop`/`main`/`next`
