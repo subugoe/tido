@@ -80,6 +80,7 @@ async function getFirstItem(manifest: Manifest) {
 
 export {
   apiRequest,
+  getIdFromElement,
   getAnnotationPage,
   getFirstManifest,
   getFirstItem

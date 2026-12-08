@@ -2,10 +2,9 @@ import React, { ReactNode, createContext, useContext, useState, FC, useCallback,
 import { usePanelStore } from '@/store/PanelStore.tsx'
 import { useDataStore } from '@/store/DataStore.tsx'
 
-import { getSelectedTypes } from '@/utils/annotations.ts'
 import { getAnnotationPage, getFirstItem, getFirstManifest } from '@/utils/api.ts'
 import { isNewManifest } from '@/utils/panel.ts'
-import { configureViews, getContentTypes, hasAnnotations, resolveViews, showAnnotations } from '@/utils/panel-views.ts'
+import { configureViews, hasAnnotations, resolveViews, showAnnotations } from '@/utils/panel-views.ts'
 import { getAssets } from '@/utils/support-styling.ts'
 import { PanelResizer } from '@/utils/panel-resizer.ts'
 import { FilterNodeWithSelection, PanelConfig, SelectedAnnotation } from '@/types'
@@ -13,10 +12,10 @@ import { useTranslation, UseTranslationResponse } from 'react-i18next'
 import { getCollectionSlug } from '@/utils/tree.ts'
 import { setColors } from '@/utils/witness-colors.ts'
 import { useConfig } from '@/contexts/ConfigContext.tsx'
-import { isCollectionUrl, isItemUrl, isManifestUrl } from '@/utils/api-validate.ts'
+import { resolvePanelResources } from '@/utils/panel-resolve.ts'
 import { Scroller } from '@/utils/scroller.ts'
 import { CustomError, logError } from '@/utils/custom-error.ts'
-import { updateNodeSelection } from '@/utils/filter-tree.ts'
+import { getActiveAnnotationTypes, initConfiguredFilters, sameTargets, updateMatchedMaps } from '@/utils/panel-state.ts'
 import { useSynopsisStore } from '@/store/SynopsisStore.tsx'
 import { useAnnotationsPending, useFilteredAnnotations } from '@/contexts/AnnotationsContext.tsx'
 import { getPageAnnotations, getPageWitnesses } from '@/utils/annotation-data.ts'
@@ -179,59 +178,17 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
     }
 
     try {
-      let item: Item, manifest: Manifest, collection: Collection
+      // 1.-3. Work out the collection, manifest and item to show, loading what the config leaves out
+      const resolved = await resolvePanelResources(config, {
+        getItem, getManifest, getCollection, getFirstManifest, getFirstItem
+      })
 
-      // 1. Load anything we can see in the config.
-      if (config.item) {
-        if (isItemUrl(config.item)) item = await getItem(config.item)
-        else {
-          setError(new CustomError('panel_init_error', 'error_invalid_item_url', { url: config.item }))
-          return
-        }
-      }
-
-      if (config.manifest) {
-        if (isManifestUrl(config.manifest)) manifest = await getManifest(config.manifest)
-        else {
-          setError(new CustomError('panel_init_error', 'error_invalid_manifest_url', { url: config.manifest }))
-          return
-        }
-      }
-
-      if (config.collection) {
-        if (isCollectionUrl(config.collection)) collection = await getCollection(config.collection)
-        else {
-          setError(new CustomError('panel_init_error', 'error_invalid_collection_url', { url: config.collection }))
-          return
-        }
-      }
-
-      // 2. Analyze the received data and try load as much as possible.
-      // When a resource is missing, load the first one from the parent sequence.
-      if (item) {
-        if (collection && !manifest) manifest = await getFirstManifest(collection)
-      } else {
-        if (!collection && !manifest) {
-          setError(new CustomError('panel_init_error', 'something_went_completely_wrong'))
-          return
-        }
-
-        if (manifest) {
-          item = await getFirstItem(manifest)
-        } else if (collection) {
-          manifest = await getFirstManifest(collection)
-          item = await getFirstItem(manifest)
-        }
-      }
-
-      // 3. At this point "item" should exist, so we continue to load content from it.
-      const contentTypes = getContentTypes(item.contents)
-
-      if (contentTypes.length === 0) {
-        setError(new CustomError('panel_init_error', 'error_no_supported_content_types'))
+      if ('error' in resolved) {
+        setError(resolved.error)
         return
       }
 
+      const { item, manifest, collection } = resolved
       const { assets } = manifest
 
       if (assets && assets.length > 0 && isNewManifest(manifest)) {
@@ -327,35 +284,13 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
   const addSyncedTargets = useCallback((targets: HTMLElement[], source: string) => {
     if (!source) return
     setSyncedTargetsMap((prev) => {
-      const existing = prev[source]
       const next = targets ?? []
-      if (existing && existing.length === next.length && existing.every((t, i) => t === next[i])) return prev
-
-      return { ...prev, [source]: next }
+      return sameTargets(prev[source], next) ? prev : { ...prev, [source]: next }
     })
   }, [])
 
   function updateMatchedAnnotationsMap(contentUrl: string, map: MatchedAnnotationsMap) {
-    setMatchedAnnotationsMaps((prev) => {
-      if (map === null) {
-        if (prev[contentUrl]) {
-          // When annotations from the given content url should disappear, remove that key and return the rest
-          return Object.keys(prev).reduce((acc: {[contentUrl: string]: MatchedAnnotationsMap}, key) => {
-            if (key !== contentUrl) acc[key] = prev[key]
-            return acc
-          }, {})
-        }
-        // If the given content url was present at all and the caller is trying to add "null" as map,
-        // avoid it and return the old value
-        return prev
-      }
-
-      // If a new value for a map exists, just update it
-      return {
-        ...prev,
-        [contentUrl]: map
-      }
-    })
+    setMatchedAnnotationsMaps(prev => updateMatchedMaps(prev, contentUrl, map))
   }
 
   // Store the annotation types a text discovered under its contentUrl. Keying per text lets the flat
@@ -366,40 +301,17 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
 
   useEffect(() => {
     if (annotationsConfig.filters) {
-
-      const filterNodesWithSelection = annotationsConfig.filters.items.map((node: FilterNodeWithSelection, i: number) => {
-        if (annotationsConfig.filters.rootSelectionRule === 'single') {
-          node.selected = i === annotationsConfig.filters.selectedIndex
-          node.items?.forEach(item => updateNodeSelection(item, true))
-        } else {
-          updateNodeSelection(node, true)
-        }
-
-        return node
-      })
-
-      setAnnotationFilters(filterNodesWithSelection)
-      const selectedTypes = getSelectedTypes(annotationsConfig.filters)
+      const { filters, selectedTypes } = initConfiguredFilters(annotationsConfig.filters)
+      setAnnotationFilters(filters)
       setSelectedAnnotationTypes(selectedTypes)
     }
   }, [])
 
-  // What the renderers filter with: with configured filters that is selectedAnnotationTypes, without one
-  // it is the aggregated dynamicAnnotationTypes in the same dict shape (the shape isFiltered and the
-  // annotation annotations view expect). Null means no filtering at all - nothing has been discovered yet.
-  const activeAnnotationTypes = useMemo<AnnotationTypesDict | null>(() => {
-    if (annotationsConfig.filters) return selectedAnnotationTypes
-    if (dynamicAnnotationTypes.length === 0) return null
-
-    const types: AnnotationTypesDict = {}
-    dynamicAnnotationTypes
-      .filter(entry => entry.selected)
-      .forEach(entry => {
-        types[entry.type] = entry.type === 'Variant' ? witnesses.map(witness => witness.idno) : []
-      })
-
-    return types
-  }, [annotationsConfig.filters, selectedAnnotationTypes, dynamicAnnotationTypes, witnesses])
+  // What the renderers filter with, in the dict shape isFiltered and the annotations view expect
+  const activeAnnotationTypes = useMemo<AnnotationTypesDict | null>(
+    () => getActiveAnnotationTypes(!!annotationsConfig.filters, selectedAnnotationTypes, dynamicAnnotationTypes, witnesses),
+    [annotationsConfig.filters, selectedAnnotationTypes, dynamicAnnotationTypes, witnesses]
+  )
 
   useEffect(() => {
     init(panelState.config)

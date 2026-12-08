@@ -69,6 +69,7 @@ sudo apt-get install -y libgtk-3-0 libgbm-dev libnotify-dev libxss1 libasound2 l
 
 - Single quotes, no semis, 2-space indent (enforced by ESLint)
 - React components: arrow functions (`react/function-component-definition`)
+- Logic out of views: decisions and derivations live in `src/utils/` as plain functions with a `*.test.ts` beside them (e.g. `panel-state.ts`, `panel-resolve.ts`); components and providers read state, call them, and render
 - Path aliases: `@/` → `src/`
 - Paths in `tsconfig.json`: `@/*` → `src/*`
 
