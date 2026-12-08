@@ -190,6 +190,7 @@
     "next_synoptic_target": "Nächstes synoptisches Ziel",
     "open_synoptic_targets_navigation": "Öffnen, um synoptische Ziele zu navigieren",
     "collapse": "Einklappen",
+    "expand": "Ausklappen",
     "sync_panel": "Panel synchronisieren",
     "lock_scrolling": "Scrollen synchronisieren",
     "sync_annotations": "Annotationen synchronisieren",

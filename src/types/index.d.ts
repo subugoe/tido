@@ -444,8 +444,9 @@ export interface FilterNode {
   items?: FilterNode[]
 }
 
-export interface FilterNodeWithSelection extends FilterNode {
+export interface FilterNodeWithSelection extends Omit<FilterNode, 'items'> {
   selected?: boolean
+  items?: FilterNodeWithSelection[]
 }
 
 export interface TidoProps {

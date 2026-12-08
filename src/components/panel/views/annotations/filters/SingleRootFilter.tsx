@@ -1,29 +1,33 @@
-import { updateNodesSelection } from '@/utils/filter-tree.ts'
-import { FC, useCallback, useState } from 'react'
+import { FC } from 'react'
 import FilterTree from '@/components/panel/views/annotations/filters/FilterTree.tsx'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs.tsx'
 import { usePanel } from '@/contexts/PanelContext.tsx'
 import { getSelectedTypesFromNode } from '@/utils/annotations.ts'
+import { selectFilterRoot, toggleRootChild } from '@/utils/filter-tree.ts'
 import { FilterNodeWithSelection } from '@/types'
 
+// The delay before the renderers get the new selection - the checkbox or tab is updated first
+const APPLY_DELAY = 100
+
+// Configured filters with rootSelectionRule 'single': one tab per root node, only the active root filters.
+// The active root is the selected one - it is read from the filters, never kept apart from them.
 const SingleRootFilter: FC = () => {
   const { setSelectedAnnotationTypes, annotationFilters, setAnnotationFilters } = usePanel()
-  const [activeRootIndex, setActiveRootIndex] = useState(annotationFilters.findIndex(node => node.selected))
+  const activeRootIndex = Math.max(0, annotationFilters.findIndex(node => node.selected))
 
-  const handleToggle = (path: number[]) => {
-    const newFilters: FilterNodeWithSelection[] = [...annotationFilters]
-    newFilters[activeRootIndex].items = updateNodesSelection(path, newFilters[activeRootIndex].items)
-    setAnnotationFilters(newFilters)
-    setTimeout(() => setSelectedAnnotationTypes(getSelectedTypesFromNode(newFilters[activeRootIndex])), 100)
+  function apply(filters: FilterNodeWithSelection[], rootIndex: number) {
+    setAnnotationFilters(filters)
+    setTimeout(() => setSelectedAnnotationTypes(getSelectedTypesFromNode(filters[rootIndex])), APPLY_DELAY)
   }
 
-  const handleTabChange = useCallback((value: string) => {
-    const index = parseInt(value)
-    setActiveRootIndex(index)
-    annotationFilters.forEach((node, i) => node.selected = i === index)
-    setAnnotationFilters(annotationFilters)
-    setTimeout(() => setSelectedAnnotationTypes(getSelectedTypesFromNode(annotationFilters[index])), 100)
-  }, [setAnnotationFilters])
+  function handleToggle(path: number[]) {
+    apply(toggleRootChild(annotationFilters, activeRootIndex, path), activeRootIndex)
+  }
+
+  function handleTabChange(value: string) {
+    const index = Number(value)
+    apply(selectFilterRoot(annotationFilters, index), index)
+  }
 
   return (
     <Tabs value={String(activeRootIndex)} onValueChange={handleTabChange}>

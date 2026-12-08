@@ -31,6 +31,14 @@ Two build outputs from one source tree:
 - Node environment without a DOM (`vitest.config.ts`): stub `window` where the code under test reads it
 - For logic that needs no browser (utils, config validation, stores)
 
+### Component (Vitest + Testing Library)
+
+- Specs next to the component as `*.test.tsx`, run in jsdom by the `component` project of `vitest.config.ts` (part of `npm run test:unit`; `npx vitest run --project component` alone)
+- Render with `renderInPanel(ui, { panel, config })` from `src/test/render.tsx`: it provides the panel context (setters are `vi.fn()` spies; pass only what the component reads), the config (defaults + overrides) and i18n. Translations render as their keys, so query by key: `getByRole('button', { name: 'copy_link' })`
+- Query by role and accessible name, interact with `userEvent`; use fake timers for timed UI (status messages, copy confirmation)
+- `src/test/setup.ts` holds the jsdom stubs Radix needs (ResizeObserver, pointer capture, scrollIntoView)
+- For interactions and states of one component; flows across panels, layout and real data stay in E2E
+
 ### Contract (Vitest)
 
 - `tests/contract/` validates every JSON fixture in `tests/mocks/` against the TextAPI 2.0.0 and Annotation API 0.1.0 schemas, vendored in `tests/contract/schemas/` (refresh with `npm run schemas:update`); runs as part of `npm run test:unit`

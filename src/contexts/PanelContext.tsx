@@ -22,7 +22,7 @@ import { getPageAnnotations, getPageWitnesses } from '@/utils/annotation-data.ts
 
 const PanelContext = createContext<PanelContextType | undefined>(undefined)
 
-interface PanelContextType {
+export interface PanelContextType {
   panelId: string
   panelState: PanelState | null
   loading: boolean

@@ -23,19 +23,11 @@ const ItemLabel: FC<ItemLabelProps> = ({ options, showDropdown = false, setShowD
   const { t } = usePanelTranslation()
 
   const handleOpenChange = (open: boolean) => {
-    setShowDropdown(open)
-    if (!open) {
-      onDropdownClose()
-    }
+    setShowDropdown?.(open)
+    if (!open) onDropdownClose?.()
   }
 
-  async function handleItemClick(itemId: string) {
-    onSelect(itemId)
-  }
-
-  function getItemLabel() {
-    return t(panelState?.item?.division ?? 'unknown')
-  }
+  const itemLabel = t(panelState?.item?.division ?? 'unknown')
 
   const buttonClasses = `max-w-[120px] @max-[600px]/panel:max-w-[60px] @min-[1200px]/panel:max-w-[300px] truncate ${className}`
 
@@ -52,11 +44,11 @@ const ItemLabel: FC<ItemLabelProps> = ({ options, showDropdown = false, setShowD
             data-cy="item-label"
             aria-disabled="true"
           >
-            <span className="truncate">{ getItemLabel() }</span>
+            <span className="truncate">{ itemLabel }</span>
           </Button>
         </TooltipTrigger>
         <TooltipContent container={panelRootRef.current}>
-          <span className="leading-none">{ getItemLabel() }</span>
+          <span className="leading-none">{ itemLabel }</span>
         </TooltipContent>
       </Tooltip>
     )
@@ -75,20 +67,20 @@ const ItemLabel: FC<ItemLabelProps> = ({ options, showDropdown = false, setShowD
               size="sm"
               className={`${buttonClasses} ${showDropdown ? 'bg-muted' : ''}`}
               data-cy="item-label">
-              <span className="truncate">{ getItemLabel() }</span>
+              <span className="truncate">{ itemLabel }</span>
             </Button>
           </TooltipTrigger>
         </DropdownMenuTrigger>
         <TooltipContent container={panelRootRef.current}>
-          <span className="leading-none">{ getItemLabel() }</span>
+          <span className="leading-none">{ itemLabel }</span>
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent data-cy="items-dropdown" className="max-w-80" container={panelRootRef.current}>
         {options.map(({ id, label }, i) => <DropdownMenuItem
           key={id + '_'+i}
-          className={`cursor-pointer ${panelState.item?.id === id ? 'data-[highlighted]:text-primary text-primary' : ''} `}
+          className={`cursor-pointer ${panelState?.item?.id === id ? 'data-[highlighted]:text-primary text-primary' : ''} `}
           title={label ?? ''}
-          onClick={() => handleItemClick(id)}
+          onClick={() => onSelect?.(id)}
         > { label }
         </DropdownMenuItem>)}
       </DropdownMenuContent>

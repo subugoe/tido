@@ -1,50 +1,18 @@
-import { FC, useEffect, useId, useRef, useState } from 'react'
+import { FC } from 'react'
 import { AlignCenter, Check, Image, MessageSquareText, type LucideIcon } from 'lucide-react'
 
 import { usePanel } from '@/contexts/PanelContext.tsx'
-import { annotationsShown, hasViewToggles, isAnnotationsView, isContentView, paneDomId, paneNames, panelPanes, switchPanes } from '@/utils/panel-views.ts'
+import { annotationsShown, hasViewToggles, isAnnotationsView, isContentView, isVisible, paneDomId, paneNames, panelPanes, switchPanes } from '@/utils/panel-views.ts'
 import { PanelViewType } from '@/types'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group.tsx'
 import { useAnnotationsCount } from '@/components/panel/views/annotations/useAnnotationsCount.ts'
+import { useStatusMessage } from '@/hooks/useStatusMessage.ts'
 
 // the icon of each kind of view - shown in narrow panels instead of the name
 const VIEW_ICONS: Record<PanelViewType, LucideIcon> = {
   text: AlignCenter,
   image: Image,
   annotations: MessageSquareText,
-}
-
-// How long the status message stays on screen
-const STATUS_DURATION = 4000
-
-// A status message for a polite live region: emptied first and set on the next tick, so the same message
-// twice in a row is announced again. It disappears after a while - it is shown as an overlay.
-function useStatusMessage() {
-  const [message, setMessage] = useState('')
-  const timers = useRef<number[]>([])
-
-  function clearTimers() {
-    timers.current.forEach(timer => window.clearTimeout(timer))
-    timers.current = []
-  }
-
-  useEffect(() => clearTimers, [])
-
-  function announce(text: string) {
-    clearTimers()
-    setMessage('')
-    timers.current.push(
-      window.setTimeout(() => setMessage(text), 50),
-      window.setTimeout(() => setMessage(''), 50 + STATUS_DURATION),
-    )
-  }
-
-  function clear() {
-    clearTimers()
-    setMessage('')
-  }
-
-  return { message, announce, clear }
 }
 
 // One toggle per pane of the panel, in the order they are shown side by side - the annotations among
@@ -54,13 +22,12 @@ const ViewToggles: FC = () => {
   const { t } = usePanelTranslation()
   const annotationsCount = useAnnotationsCount()
   const status = useStatusMessage()
-  const labelId = useId()
 
   const panes = panelPanes(panelState.panelViews)
 
   if (!hasViewToggles(panes)) return null
 
-  const value = panes.filter(pane => pane.visible).map(pane => String(pane.key))
+  const value = panes.filter(isVisible).map(pane => String(pane.key))
 
   function onValueChange(keys: string[]) {
     const panelViews = switchPanes(panelState.panelViews, keys)
@@ -95,7 +62,7 @@ const ViewToggles: FC = () => {
       rovingFocus={false}
       value={value}
       onValueChange={onValueChange}
-      aria-labelledby={labelId}
+      aria-label={t('views')}
       className="min-w-0"
       data-cy="panel-views"
     >

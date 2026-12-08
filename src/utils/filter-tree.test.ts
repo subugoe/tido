@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { applySelectionToDynamicTypes, updateNodesSelection } from '@/utils/filter-tree.ts'
+import { FilterNodeWithSelection } from '@/types'
+import { applySelectionToDynamicTypes, selectFilterRoot, toggleRootChild, updateNodesSelection } from '@/utils/filter-tree.ts'
 
 describe('applySelectionToDynamicTypes', () => {
   const dynamicTypes = [
@@ -58,12 +59,43 @@ describe('updateNodesSelection', () => {
     const result = updateNodesSelection([0], input)
 
     expect(result[0].selected).toBe(false)
-    expect(result[0].items?.map(node => (node as { selected?: boolean }).selected)).toEqual([false, false])
+    expect(result[0].items?.map(node => node.selected)).toEqual([false, false])
     expect(input).toEqual(filters())
   })
 
   it('toggles a nested node by its path', () => {
     const result = updateNodesSelection([0, 1], filters())
-    expect(result[0].items?.map(node => (node as { selected?: boolean }).selected)).toEqual([true, false])
+    expect(result[0].items?.map(node => node.selected)).toEqual([true, false])
+  })
+})
+
+describe('selectFilterRoot', () => {
+  const roots = (): FilterNodeWithSelection[] => [
+    { label: 'A', selected: true, items: [] },
+    { label: 'B', selected: false, items: [] },
+  ]
+
+  it('makes the root at the index the only selected one, on a copy', () => {
+    const input = roots()
+    const result = selectFilterRoot(input, 1)
+
+    expect(result.map(root => root.selected)).toEqual([false, true])
+    expect(input).toEqual(roots())
+  })
+})
+
+describe('toggleRootChild', () => {
+  const roots = (): FilterNodeWithSelection[] => [
+    { label: 'A', selected: true, items: [{ types: ['Person'], selected: true }] },
+    { label: 'B', selected: false, items: [{ types: ['Place'], selected: true }] },
+  ]
+
+  it('toggles a child of the given root only, on a copy', () => {
+    const input = roots()
+    const result = toggleRootChild(input, 1, [0])
+
+    expect(result[0]).toBe(input[0])
+    expect(result[1].items?.[0]).toEqual({ types: ['Place'], selected: false })
+    expect(input).toEqual(roots())
   })
 })

@@ -1,19 +1,31 @@
 import { FilterNodeWithSelection, FilterType } from '@/types'
 
-const updateNodesSelection = (path: number[], items: FilterNodeWithSelection[], selected?: boolean): FilterNodeWithSelection[] => {
-  const clonedItems = JSON.parse(JSON.stringify(items))
+// Toggles the node at the path (indices from the top level down) together with all its descendants.
+// Returns a copy - the given items stay untouched.
+const updateNodesSelection = (path: number[], items: FilterNodeWithSelection[]): FilterNodeWithSelection[] => {
+  const clonedItems = structuredClone(items)
   let current: FilterNodeWithSelection[] = clonedItems
 
   for (let i = 0; i < path.length - 1; i++) {
     current = current[path[i]].items!
   }
 
-  const lastIndex = path[path.length - 1]
-  const newSelected = selected === undefined ? !current[lastIndex].selected : !current[lastIndex].selected
-
-  updateNodeSelection(current[lastIndex], newSelected)
+  const node = current[path[path.length - 1]]
+  updateNodeSelection(node, !node.selected)
 
   return clonedItems
+}
+
+// With rootSelectionRule 'single' exactly one root node is active: the one at the index. Returns new nodes.
+function selectFilterRoot(roots: FilterNodeWithSelection[], index: number): FilterNodeWithSelection[] {
+  return roots.map((root, i) => ({ ...root, selected: i === index }))
+}
+
+// Toggles a node below the root at rootIndex - the path starts at the children of that root. Returns new nodes.
+function toggleRootChild(roots: FilterNodeWithSelection[], rootIndex: number, path: number[]): FilterNodeWithSelection[] {
+  return roots.map((root, i) => (
+    i === rootIndex ? { ...root, items: updateNodesSelection(path, root.items ?? []) } : root
+  ))
 }
 
 function updateNodeSelection(node: FilterNodeWithSelection, selected: boolean) {
@@ -43,6 +55,8 @@ function applySelectionToDynamicTypes(filters: FilterNodeWithSelection[], dynami
 
 export {
   updateNodesSelection,
+  selectFilterRoot,
+  toggleRootChild,
   updateNodeSelection,
   getTypeValue,
   applySelectionToDynamicTypes

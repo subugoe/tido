@@ -30,7 +30,7 @@ function createThemeStyles(config: TidoConfig) {
   styleEl.innerHTML = `.tido {${getColors(theme.primaryColor)}}`
 }
 
-const ConfigContext = createContext(null)
+export const ConfigContext = createContext<TidoConfig>(null)
 
 export const ConfigProvider = ({ userConfig, children }: ConfigProviderProps) => {
 

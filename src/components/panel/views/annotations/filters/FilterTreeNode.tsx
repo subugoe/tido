@@ -47,7 +47,8 @@ const FilterTreeNode: FC<Props> = ({ node, path, onToggle, indented = false }) =
           <button
             onClick={toggleExpand}
             className="p-1 hover:bg-accent rounded-lg cursor-pointer"
-            aria-label={isExpanded ? 'Collapse' : 'Expand'}
+            aria-label={t(isExpanded ? 'collapse' : 'expand')}
+            aria-expanded={isExpanded}
           >
             {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </button>

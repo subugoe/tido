@@ -185,6 +185,7 @@
     "next_synoptic_target": "Next synoptic target",
     "open_synoptic_targets_navigation": "Open to navigate synoptic targets",
     "collapse": "Collapse",
+    "expand": "Expand",
     "sync_panel": "Sync panel",
     "lock_scrolling": "Lock scrolling",
     "sync_annotations": "Sync annotations",
