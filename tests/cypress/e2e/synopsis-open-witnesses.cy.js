@@ -44,6 +44,15 @@ const getPanel = (index) => cy.get('[data-cy="panels-wrapper"]').find('[data-cy=
 const getPopover = () => cy.get('[data-cy="annotation-popover-content"]')
 const textPaneSelector = (contentUrl) => `[data-text-container][data-content-url="${contentUrl}"]`
 
+// Clicks the source target once its panel has its sync targets wired up. The text renders before the
+// sync annotations of the collection are loaded, and a sync target without an annotation of its own
+// only gets its click listener after that - a click that comes earlier does nothing. The Sync Target
+// Navigation appears once the panel's sync targets are known.
+const clickSourceTarget = () => {
+  getPanel(0).find('[data-cy="sync-target-navigation"]').should('exist')
+  getPanel(0).find(textPaneSelector(source.contentUrl)).find(source.selector).should('exist').click()
+}
+
 describe('Synopsis: opening the witnesses of a sync target', () => {
 
   beforeEach(() => {
@@ -54,7 +63,7 @@ describe('Synopsis: opening the witnesses of a sync target', () => {
   })
 
   it('Should open each selected witness in a new panel and align its target with the clicked one', () => {
-    getPanel(0).find(textPaneSelector(source.contentUrl)).find(source.selector).click()
+    clickSourceTarget()
 
     // 1. The target has synced targets only, so the popover shows the synopsis section alone - headed
     // by its witnesses title, without a section label
@@ -242,7 +251,7 @@ describe('Synopsis: disabled witnesses', () => {
   function openSynopsisPopover() {
     cy.visit('/e2e.html?' + config)
     cy.get('[data-cy="panel"]').should('have.length', 1)
-    getPanel(0).find(textPaneSelector(source.contentUrl)).find(source.selector).should('exist').click()
+    clickSourceTarget()
     getPopover().should('be.visible')
     getPopover().find('[data-cy="witness-item"]').should('have.length', 2)
   }
@@ -331,7 +340,7 @@ describe('Synopsis: a witness with multiple synced targets', () => {
   function openSynopsisPopover() {
     cy.visit('/e2e.html?' + config)
     cy.get('[data-cy="panel"]').should('have.length', 1)
-    getPanel(0).find(textPaneSelector(source.contentUrl)).find(source.selector).should('exist').click()
+    clickSourceTarget()
     getPopover().should('be.visible')
   }
 
@@ -423,7 +432,7 @@ describe('Synopsis: a sync target in several sync connections', () => {
 
     cy.visit('/e2e.html?' + config)
     cy.get('[data-cy="panel"]').should('have.length', 1)
-    getPanel(0).find(textPaneSelector(source.contentUrl)).find(source.selector).should('exist').click()
+    clickSourceTarget()
     getPopover().should('be.visible')
   })
 
