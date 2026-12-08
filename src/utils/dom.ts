@@ -170,4 +170,21 @@ function validateSelector(selector: string) {
   return selector.startsWith('#') || selector.startsWith('.')
 }
 
-export { waitForElementInDom, scrollIntoViewIfNeeded, validateSelector, scrollProgrammatically, isProgrammaticScroll, onScrollEnd, onScrolledIntoView }
+// The elements a target selector matches within a text, scoped to it like in matchAnnotations. An
+// invalid selector matches nothing.
+function queryTargetElements(container: Element, selector: string): Element[] {
+  try {
+    return Array.from(container.querySelectorAll(`:scope ${selector}`))
+  } catch {
+    return []
+  }
+}
+
+// Observes an element and its children: a container keeps its size when its content grows, its
+// children do not.
+function observeWithChildren(observer: ResizeObserver, el: Element) {
+  observer.observe(el)
+  Array.from(el.children).forEach((child) => observer.observe(child))
+}
+
+export { waitForElementInDom, scrollIntoViewIfNeeded, validateSelector, queryTargetElements, scrollProgrammatically, isProgrammaticScroll, onScrollEnd, onScrolledIntoView, observeWithChildren }

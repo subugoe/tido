@@ -16,6 +16,17 @@ import { addCrossReferencedElStyle, removeCrossReferencedElStyle } from '@/utils
 import { CROSS_REF_REL_STYLE_DURATION } from '@/utils/constants.ts'
 import { PanelView } from '@/types'
 
+// How long the new panel is given to lay out its views before the referenced element is shown.
+const NEW_PANEL_SETTLE_MS = 700
+
+// Calls back with the panel element once the selector matches in the panel - after the panel had
+// time to lay out its views.
+function whenSettledInPanel(panelId: string, selector: string, callback: (panelEl: Element) => void) {
+  waitForElementInDom(`#${panelId}`, selector, (panelEl: Element) => {
+    setTimeout(() => callback(panelEl), NEW_PANEL_SETTLE_MS)
+  })
+}
+
 interface Props {
   crossRefInfo: CrossRefInfo,
   error: CustomError,
@@ -83,27 +94,38 @@ const CrossRefLink: FC<Props> = ({ crossRefInfo, error, loading, onSelect }) => 
         })
       }
 
-      const scrollArea = Object.hasOwn(crossRefInfo, 'selectedAnnotation') ? 'annotations' : 'text'
-      const refSelector = scrollArea === 'text' ? crossRefInfo.selector : `[data-annotation="${crossRefInfo.selectedAnnotation.annotation.id}"]`
+      // The referenced element gets its style for a moment once it is on screen and the scrolling has
+      // stopped - the same for a text part and an annotation, whichever scroll brings it there. Added only
+      // then, since selecting the annotation re-renders it, and React rewriting its className would drop
+      // a class added before.
+      const highlightWhenOnScreen = (refEl: HTMLElement, panelEl: Element) => onScrolledIntoView(refEl, panelEl, () => {
+        addCrossReferencedElStyle(refEl)
+        setTimeout(() => removeCrossReferencedElStyle(refEl), CROSS_REF_REL_STYLE_DURATION)
+      })
 
-      waitForElementInDom(`#${newPanelId}`, refSelector, (panelEl: Element) => {
-        // use setTimeout to create a small delay before actually scrolling to target
-        setTimeout(() => {
-          const refEl = panelEl.querySelector(refSelector) as HTMLElement
+      if (!Object.hasOwn(crossRefInfo, 'selectedAnnotation')) {
+        whenSettledInPanel(newPanelId, crossRefInfo.selector, (panelEl: Element) => {
+          const refEl = panelEl.querySelector(crossRefInfo.selector) as HTMLElement
           if (!refEl) return
-          // The referenced element gets its style for a moment once it is on screen and the scrolling
-          // has stopped - the same for a text part and an annotation card, whichever scroll brings it
-          // there. Added only then, since selecting the annotation re-renders its card, and React
-          // rewriting the card's className would drop a class added before.
-          onScrolledIntoView(refEl, panelEl, () => {
-            addCrossReferencedElStyle(refEl)
-            setTimeout(() => removeCrossReferencedElStyle(refEl), CROSS_REF_REL_STYLE_DURATION)
-          })
-          // Selecting the annotation already scrolls its card into view and then aligns the text to
-          // it, so scrolling here as well would race that alignment.
-          if (scrollArea === 'annotations') usePanelStore.getState().updatePanel(newPanelId, { selectedAnnotation: crossRefInfo.selectedAnnotation })
-          else refEl.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        }, 700)
+          highlightWhenOnScreen(refEl, panelEl)
+          refEl.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        })
+        return
+      }
+
+      const annotationId = crossRefInfo.selectedAnnotation.annotation.id
+      whenSettledInPanel(newPanelId, `[data-annotation="${annotationId}"]`, (panelEl: Element) => {
+        // Selecting the annotation already scrolls it into view and then aligns the text to it, so
+        // scrolling here as well would race that alignment.
+        usePanelStore.getState().updatePanel(newPanelId, { selectedAnnotation: crossRefInfo.selectedAnnotation })
+        // The list shows the annotation as its card. The aligned list may only have it as a hidden
+        // member of a group: there it shows as its row in the detail overlay the selection opens.
+        const shownSelector = panelEl.querySelector('[data-aligned-list]')
+          ? `[data-detail-overlay] [data-annotation-row="${annotationId}"]`
+          : `[data-annotation="${annotationId}"]`
+        waitForElementInDom(`#${newPanelId}`, shownSelector, (panelEl: Element) => {
+          highlightWhenOnScreen(panelEl.querySelector(shownSelector) as HTMLElement, panelEl)
+        })
       })
     } catch (e) {
       logError(e, t)

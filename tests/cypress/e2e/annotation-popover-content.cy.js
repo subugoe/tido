@@ -1,4 +1,5 @@
 import { panelSelectors } from '../support/panel-helpers'
+import { assertEntryAtTarget } from '../support/aligned-helpers'
 
 describe('Annotation popover content', () => {
 
@@ -446,20 +447,21 @@ describe('Annotation popover content', () => {
     const items = () => popover().find('[data-cy="popover-annotation-item"]')
     const annotationsCard = (id) => cy.get(selectors.annotationsView).find(`[data-annotation="${annotation(id)}"]`)
 
-    // The selected card sits at the same height as its target
+    // The selected entry stands at its target - on its own at the same height, in a group above it otherwise
     const expectCardAlignedWithTarget = (id, selector) => {
       cy.get(selectors.textContainer).find(selector).then(($target) => {
-        annotationsCard(id).should(($card) => {
-          const targetY = $target[0].getBoundingClientRect().top
-          const cardY = $card[0].getBoundingClientRect().top
-          expect(cardY, `card y ${cardY} vs target y ${targetY}`).to.be.closeTo(targetY, 2)
+        cy.get(selectors.annotationsScrollContainer).then(($annotations) => {
+          annotationsCard(id).should(($card) => assertEntryAtTarget($card[0], $target[0], $annotations[0], 2))
         })
       })
     }
 
+    // The selected annotation is the one entry of the aligned column marked as selected, and the detail
+    // overlay - which marks what it shows as selected too - shows it
     const expectSelected = (selected, selector) => {
       annotationsCard(selected.id).should('have.attr', 'data-selected', 'true')
-      cy.get(selectors.annotationsView).find('[data-selected]').should('have.length', 1)
+      cy.get(selectors.annotationsView).find('[data-aligned-list] [data-selected]').should('have.length', 1)
+      cy.get(`[data-detail-overlay] [data-annotation-row="${annotation(selected.id)}"]`).should('exist')
       target(selector).should('have.class', 'bg-annotation-selected')
       expectCardAlignedWithTarget(selected.id, selector)
     }

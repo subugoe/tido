@@ -2,9 +2,6 @@ import { getSelectorValue, getSource } from '@/utils/annotations.ts'
 import { scrollIntoViewIfNeeded } from '@/utils/dom.ts'
 import { getAnnotationTargets } from '@/utils/annotation-data.ts'
 
-// How a text container is moved by delta pixels. The default scrolls it directly.
-type ScrollText = (contentUrl: string, delta: number) => void
-
 function getAnnotationEl(panelEl: HTMLElement, annotation: Annotation): HTMLElement | null {
   return panelEl?.querySelector(`[data-annotation="${annotation.id}"]`) as HTMLElement
 }
@@ -107,13 +104,12 @@ function getAlignmentPair(panelEl: HTMLElement, annotation: Annotation) {
 }
 
 // Scrolls the text so the target ends up at the same height as its card in the annotations view.
-function alignTextToAnnotation(panelEl: HTMLElement, annotation: Annotation, scrollText?: ScrollText) {
+function alignTextToAnnotation(panelEl: HTMLElement, annotation: Annotation) {
   const pair = getAlignmentPair(panelEl, annotation)
   if (!pair) return
 
   const delta = pair.targetEl.getBoundingClientRect().top - pair.annotationEl.getBoundingClientRect().top
-  const scroll = scrollText ?? ((contentUrl: string, by: number) => scrollBy(getTextEl(panelEl, contentUrl), by))
-  scroll(pair.targetSourceUrl, delta)
+  scrollBy(getTextEl(panelEl, pair.targetSourceUrl), delta)
 }
 
 
@@ -127,11 +123,8 @@ function alignAnnotationsToAnnotation(panelEl: HTMLElement, annotation: Annotati
 }
 
 // An external selection - one made through the config, a bookmarked state or a cross reference.
-// We add scrollText as param so that AlignAnnotationsList and AnnotationsList can make use of this function
-// Brings the card into the annotations view viewport, then lines the text up with it. In aligned mode only
-// call this once the annotations view is scrollable - the cards are absolutely positioned there, so before
-// their top values are committed the annotations view has no scroll range and the card would be clamped to 0.
-function handleExternalSelection(panelEl: HTMLElement, annotation: Annotation, signal: AbortSignal, scrollText?: ScrollText) {
+// Brings the card into the annotations view viewport, then lines the text up with it.
+function handleExternalSelection(panelEl: HTMLElement, annotation: Annotation, signal: AbortSignal) {
   const scrollContainer = getAnnotationsScrollContainer(panelEl)
   const annotationEl = getAnnotationEl(panelEl, annotation)
   if (!scrollContainer || !annotationEl) return
@@ -141,11 +134,9 @@ function handleExternalSelection(panelEl: HTMLElement, annotation: Annotation, s
   // is already standing still.
   const settledScrollTop = scrollIntoViewIfNeeded(annotationEl, scrollContainer)
   // we align text once the annotations view scroll to the selectedAnnotation has finished
-  if (settledScrollTop === scrollContainer.scrollTop) alignTextToAnnotation(panelEl, annotation, scrollText)
-  else scrollContainer.addEventListener('scrollend', () => alignTextToAnnotation(panelEl, annotation, scrollText), { once: true, signal })
+  if (settledScrollTop === scrollContainer.scrollTop) alignTextToAnnotation(panelEl, annotation)
+  else scrollContainer.addEventListener('scrollend', () => alignTextToAnnotation(panelEl, annotation), { once: true, signal })
 }
-
-export type { ScrollText }
 
 export {
   getAnnotationEl,
