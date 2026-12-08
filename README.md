@@ -179,8 +179,7 @@ There are options to
     "lang": "de",
     "panels": [
       {
-        "collection": "https://api.ahiqar.uni-goettingen.de/textapi/ahiqar/syriac/collection.json",
-        "manifest": "https://api.ahiqar.sub.uni-goettingen.de/textapi/ahiqar/syriac/3r145/manifest.json"
+        "collection": "https://textapi.dev.vierwachen.d.sub.uni-goettingen.de/api/4w/collections/transcriptions"
       }
     ],
     "theme": {
