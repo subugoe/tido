@@ -14,6 +14,19 @@ module.exports = defineConfig({
     baseUrl: 'http://localhost:2222',
     specPattern: 'tests/cypress/e2e/**/*.cy.{js,jsx,ts,tsx}',
     supportFile: 'tests/cypress/support/e2e.js',
-    defaultCommandTimeout: 4000
+    defaultCommandTimeout: 4000,
+    setupNodeEvents(on) {
+      // Terminal output for cy.task - the accessibility checks report their violations with it
+      on('task', {
+        log(message) {
+          console.log(message)
+          return null
+        },
+        table(rows) {
+          console.table(rows)
+          return null
+        },
+      })
+    },
   },
 });

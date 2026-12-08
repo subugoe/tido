@@ -23,11 +23,18 @@ Two build outputs from one source tree:
 
 ## Testing
 
+**Verifying a change** in the running viewer (which mock fixture, dev server vs `e2e.html`, which checks): the `verify-tido` skill in `.agents/skills/`.
+
 ### Unit (Vitest)
 
 - Specs next to the module they test (`src/**/*.test.ts`), run with `npm run test:unit` — on the source, no build or mock API needed
 - Node environment without a DOM (`vitest.config.ts`): stub `window` where the code under test reads it
 - For logic that needs no browser (utils, config validation, stores)
+
+### Contract (Vitest)
+
+- `tests/contract/` validates every JSON fixture in `tests/mocks/` against the TextAPI 2.0.0 and Annotation API 0.1.0 schemas, vendored in `tests/contract/schemas/` (refresh with `npm run schemas:update`); runs as part of `npm run test:unit`
+- Existing deviations are recorded in `tests/contract/known-violations.json`, which may only shrink: fix the fixture rather than extend the baseline
 
 ### E2E (Cypress)
 
@@ -38,6 +45,7 @@ All E2E tests run against production builds only.
 - `data-cy` attributes used for selectors — stripped from production builds by a custom Vite plugin
 - Mock API needed: start `npm run api` (port 8181) before tests
 - Default command timeout: 4000ms
+- Accessibility: `cy.checkAccessibility()` (`support/a11y-helpers.js`) runs axe-core's WCAG 2.1 A/AA rules and prints each violation; `accessibility.cy.js` covers the main UI states, with currently failing rules listed in its `KNOWN` map
 
 **Quick run**: `tests/run-e2e.sh` (starts API, builds + serves examples on :2222, then runs Cypress headless).
 

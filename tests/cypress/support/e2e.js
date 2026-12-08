@@ -15,6 +15,8 @@
 
 // Import commands.js using ES2015 syntax:
 import './commands';
+import 'cypress-axe';
+import './a11y-helpers';
 
 // suppress a benign ResizeObserver runtime error that some browsers emit
 // and which otherwise fails Cypress tests:

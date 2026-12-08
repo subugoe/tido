@@ -1,0 +1,623 @@
+{
+  "4w/annotations/annotationCollection/einsiedeln_278_1040-279.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/einsiedeln_278_1040-280.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/einsiedeln_278_1040-281.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/klosterneuburg_cod_251-192r.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/klosterneuburg_cod_251-72v.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/muenchen_bsb_cgm_627-243r.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/muenchen_bsb_cgm_627-243v.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/muenchen_bsb_cgm_627-244r.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/muenchen_bsb_cgm_627-245r.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/muenchen_bsb_cgm_627-245v.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/muenchen_bsb_cgm_627-246r.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/wolfenbuettel_hab_cod_151_noviss_4-203v.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/wolfenbuettel_hab_cod_151_noviss_4-204r.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/wolfenbuettel_hab_cod_151_noviss_4-204v.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/wolfenbuettel_hab_cod_151_noviss_4-205r.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationCollection/wolfenbuettel_hab_cod_151_noviss_4-205v.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "4w/annotations/annotationPage/einsiedeln_278_1040-279.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/einsiedeln_278_1040-280.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/einsiedeln_278_1040-281.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/klosterneuburg_cod_251-192r.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/klosterneuburg_cod_251-72v.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/muenchen_bsb_cgm_627-243r.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/muenchen_bsb_cgm_627-243v.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/muenchen_bsb_cgm_627-244r.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/muenchen_bsb_cgm_627-245r.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/muenchen_bsb_cgm_627-245v.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/muenchen_bsb_cgm_627-246r.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/wolfenbuettel_hab_cod_151_noviss_4-203v.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/wolfenbuettel_hab_cod_151_noviss_4-204r.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/wolfenbuettel_hab_cod_151_noviss_4-204v.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/wolfenbuettel_hab_cod_151_noviss_4-205r.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/annotations/annotationPage/wolfenbuettel_hab_cod_151_noviss_4-205v.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "4w/collections/transcriptions.json": [
+    "[collection] / must have required property 'textapiType'"
+  ],
+  "bdn/files/anno/collection/griesbach/griesbach-1-gr_chapter_i-a.json": [
+    "[annotationCollection] /last must match format \"uri\" {\"format\":\"uri\"}"
+  ],
+  "bdn/textapi/griesbach/a/griesbach-1-gr_chapter_i/latest/item.json": [
+    "[item] /contents/* must have required property 'contentType'",
+    "[item] /contents/* must have required property 'id'"
+  ],
+  "bdn/textapi/griesbach/a/manifest.json": [
+    "[manifest] / must have required property 'textapiVersion'",
+    "[manifest] /items/* must have required property 'contents'",
+    "[manifest] /items/* must have required property 'languages'",
+    "[manifest] /items/* must have required property 'textItemType'"
+  ],
+  "bdn/textapi/griesbach/collection.json": [
+    "[collection] / must have required property 'textapiVersion'",
+    "[collection] /manifests/* must have required property 'license'",
+    "[collection] /manifests/* must have required property 'textapiVersion'",
+    "[collection] /manifests/* must have required property 'titles'"
+  ],
+  "dynamic-synopsis-example/annotations/annotationCollection/example.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "dynamic-synopsis-example/annotations/annotationPage/example.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "dynamic-synopsis-example/collections/example.json": [
+    "[collection] / must have required property 'textapiVersion'"
+  ],
+  "dynamic-synopsis-example/manifests/book1.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example/annotations/annotationCollection/book1-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/book1-page2.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/book1-page3.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/book2-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/book2-page2.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/book2-page3.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/book3-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/book3-page2.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/book3-page3.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/book4-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/broken-annotations-page.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/example.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/multiple-targets-page.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationCollection/variants-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example/annotations/annotationPage/book1-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/book1-page2.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/book1-page3.json": [
+    "[annotationPage] /items/*/target/*/selector must have required property 'value'",
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/book2-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/book2-page2.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/book2-page3.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/book3-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/book3-page2.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/book3-page3.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/book4-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/broken-annotations-page.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/example.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/multiple-targets-page.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/annotations/annotationPage/variants-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example/collections/content-types-superset.json": [
+    "[collection] / must have required property 'textapiVersion'"
+  ],
+  "example/collections/content-types.json": [
+    "[collection] / must have required property 'textapiVersion'"
+  ],
+  "example/collections/example-parent.json": [
+    "[collection] / must have required property 'textapiVersion'"
+  ],
+  "example/collections/example-single-item.json": [
+    "[collection] / must have required property 'collectors'",
+    "[collection] / must have required property 'textapiVersion'"
+  ],
+  "example/collections/example.json": [
+    "[collection] / must have required property 'textapiVersion'"
+  ],
+  "example/items/image-without-url-page.json": [
+    "[item] /images/* must have required property 'id'"
+  ],
+  "example/manifests/book-single.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example/manifests/book1.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example/manifests/book2.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example/manifests/book3.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example/manifests/book4.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example/manifests/broken-annotations.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example/manifests/content-types-superset.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example/manifests/content-types.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example/manifests/images-test.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example/manifests/multiple-targets.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example/manifests/variants.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-disable-synopsis/annotations/annotationCollection/book1-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-disable-synopsis/annotations/annotationCollection/example.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-disable-synopsis/annotations/annotationPage/book1-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-disable-synopsis/annotations/annotationPage/example.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-disable-synopsis/collections/example.json": [
+    "[collection] / must have required property 'textapiVersion'",
+    "[collection] /manifests/* must have required property 'license'",
+    "[collection] /manifests/* must have required property 'textapiVersion'",
+    "[collection] /manifests/*/items/* must have required property 'textItemType'"
+  ],
+  "example-disable-synopsis/manifests/book1.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-embedded/annotations/annotationCollection/book1-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-embedded/annotations/annotationCollection/book1-page2.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-embedded/annotations/annotationCollection/book1-page3.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-embedded/annotations/annotationCollection/book2-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-embedded/annotations/annotationCollection/book2-page2.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-embedded/annotations/annotationCollection/book2-page3.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-embedded/annotations/annotationCollection/book3-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-embedded/annotations/annotationCollection/book3-page2.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-embedded/annotations/annotationCollection/book3-page3.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-embedded/annotations/annotationCollection/book4-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-embedded/annotations/annotationCollection/example.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-embedded/annotations/annotationPage/book1-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-embedded/annotations/annotationPage/book1-page2.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-embedded/annotations/annotationPage/book1-page3.json": [
+    "[annotationPage] /items/*/target/*/selector must have required property 'value'",
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-embedded/annotations/annotationPage/book2-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-embedded/annotations/annotationPage/book2-page2.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-embedded/annotations/annotationPage/book2-page3.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-embedded/annotations/annotationPage/book3-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-embedded/annotations/annotationPage/book3-page2.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-embedded/annotations/annotationPage/book3-page3.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-embedded/annotations/annotationPage/book4-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-embedded/annotations/annotationPage/example.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-embedded/collections/example-parent.json": [
+    "[collection] / must have required property 'textapiVersion'",
+    "[collection] /collections/* must have required property 'textapiVersion'",
+    "[collection] /collections/*/manifests/* must have required property 'textapiVersion'"
+  ],
+  "example-embedded/collections/example.json": [
+    "[collection] / must have required property 'textapiVersion'",
+    "[collection] /manifests/* must have required property 'textapiVersion'"
+  ],
+  "example-embedded/manifests/book1.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-embedded/manifests/book2.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-embedded/manifests/book3.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-embedded/manifests/book4.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-synopsis-2/annotations/annotationCollection/book1-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-2/annotations/annotationCollection/book1-page2.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-2/annotations/annotationCollection/book1-page3.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-2/annotations/annotationCollection/book2-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-2/annotations/annotationCollection/book2-page2.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-2/annotations/annotationCollection/book2-page3.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-2/annotations/annotationCollection/book3-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-2/annotations/annotationCollection/book3-page2.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-2/annotations/annotationCollection/book3-page3.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-2/annotations/annotationCollection/book4-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-2/annotations/annotationCollection/example.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-2/annotations/annotationPage/book1-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-2/annotations/annotationPage/book1-page2.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-2/annotations/annotationPage/book1-page3.json": [
+    "[annotationPage] /items/*/target/*/selector must have required property 'value'",
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-2/annotations/annotationPage/book2-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-2/annotations/annotationPage/book2-page2.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-2/annotations/annotationPage/book2-page3.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-2/annotations/annotationPage/book3-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-2/annotations/annotationPage/book3-page2.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-2/annotations/annotationPage/book3-page3.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-2/annotations/annotationPage/book4-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-2/annotations/annotationPage/example.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-2/collections/example-parent.json": [
+    "[collection] / must have required property 'textapiVersion'",
+    "[collection] /collections/* must have required property 'textapiVersion'",
+    "[collection] /collections/*/manifests/* must have required property 'textapiVersion'"
+  ],
+  "example-synopsis-2/collections/example.json": [
+    "[collection] / must have required property 'textapiVersion'",
+    "[collection] /manifests/* must have required property 'textapiVersion'"
+  ],
+  "example-synopsis-2/manifests/book1.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-synopsis-2/manifests/book2.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-synopsis-2/manifests/book3.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-synopsis-2/manifests/book4.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-synopsis-scroll/annotations/annotationCollection/book1-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-scroll/annotations/annotationCollection/book2-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-scroll/annotations/annotationCollection/book3-page1.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-scroll/annotations/annotationCollection/example.json": [
+    "[annotationCollection] /@context must be array {\"type\":\"array\"}"
+  ],
+  "example-synopsis-scroll/annotations/annotationPage/book1-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'",
+    "[annotationPage] /partOf/total must be > 0 {\"comparison\":\">\",\"limit\":0}"
+  ],
+  "example-synopsis-scroll/annotations/annotationPage/book2-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'",
+    "[annotationPage] /partOf/total must be > 0 {\"comparison\":\">\",\"limit\":0}"
+  ],
+  "example-synopsis-scroll/annotations/annotationPage/book3-page1.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'",
+    "[annotationPage] /partOf/total must be > 0 {\"comparison\":\">\",\"limit\":0}"
+  ],
+  "example-synopsis-scroll/annotations/annotationPage/example.json": [
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'"
+  ],
+  "example-synopsis-scroll/collections/example.json": [
+    "[collection] / must have required property 'textapiVersion'",
+    "[collection] /manifests/* must have required property 'textapiVersion'"
+  ],
+  "example-synopsis-scroll/manifests/book1.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-synopsis-scroll/manifests/book2.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-synopsis-scroll/manifests/book3.json": [
+    "[manifest] / must have required property 'textapiVersion'"
+  ],
+  "example-with-iiif/textapi/collection.json": [
+    "[collection] / must have required property 'textapiVersion'",
+    "[collection] /manifests/* must have required property 'license'",
+    "[collection] /manifests/* must have required property 'textapiVersion'"
+  ],
+  "example-with-iiif/textapi/manifest-1/item-1/latest/item.json": [
+    "[item] /contents/* must have required property 'contentType'",
+    "[item] /contents/* must have required property 'id'",
+    "[item] /id must match format \"uri\" {\"format\":\"uri\"}",
+    "[item] /images/* must have required property 'mimetype'"
+  ],
+  "example-with-iiif/textapi/manifest-1/manifest.json": [
+    "[manifest] / must have required property 'textapiVersion'",
+    "[manifest] /items/* must have required property 'contents'",
+    "[manifest] /items/* must have required property 'languages'",
+    "[manifest] /items/* must have required property 'textItemType'"
+  ],
+  "example-with-iiif/textapi/manifest-2/item-1/latest/item.json": [
+    "[item] /contents/* must have required property 'contentType'",
+    "[item] /contents/* must have required property 'id'",
+    "[item] /id must match format \"uri\" {\"format\":\"uri\"}"
+  ],
+  "example-with-iiif/textapi/manifest-2/manifest.json": [
+    "[manifest] / must have required property 'textapiVersion'",
+    "[manifest] /items/* must have required property 'contents'",
+    "[manifest] /items/* must have required property 'languages'",
+    "[manifest] /items/* must have required property 'textItemType'"
+  ],
+  "gfl/textapi/Z_1819-06-03_l/Z_1819-06-03_l_page1/latest/annotationPage.json": [
+    "[annotationPage] /items/*/target must have required property 'source'",
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'",
+    "[annotationPage] /partOf/total must be > 0 {\"comparison\":\">\",\"limit\":0}"
+  ],
+  "gfl/textapi/Z_1819-06-03_l/Z_1819-06-03_l_page1/latest/item.json": [
+    "[item] /contents/* must have required property 'contentType'",
+    "[item] /contents/* must have required property 'id'",
+    "[item] /id must match format \"uri\" {\"format\":\"uri\"}",
+    "[item] /images/* must have required property 'mimetype'"
+  ],
+  "gfl/textapi/Z_1819-06-03_l/Z_1819-06-03_l_page2/latest/annotationPage.json": [
+    "[annotationPage] /items/*/target must have required property 'source'",
+    "[annotationPage] /partOf must have required property 'first'",
+    "[annotationPage] /partOf must have required property 'last'",
+    "[annotationPage] /partOf/total must be > 0 {\"comparison\":\">\",\"limit\":0}"
+  ],
+  "gfl/textapi/Z_1819-06-03_l/Z_1819-06-03_l_page2/latest/item.json": [
+    "[item] /contents/* must have required property 'contentType'",
+    "[item] /contents/* must have required property 'id'",
+    "[item] /id must match format \"uri\" {\"format\":\"uri\"}",
+    "[item] /images/* must have required property 'mimetype'"
+  ],
+  "gfl/textapi/Z_1819-06-03_l/manifest.json": [
+    "[manifest] / must have required property 'textapiVersion'",
+    "[manifest] /items/* must have required property 'contents'",
+    "[manifest] /items/* must have required property 'languages'",
+    "[manifest] /items/* must have required property 'textItemType'"
+  ]
+}

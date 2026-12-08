@@ -9,7 +9,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'tests/contract/**/*.test.ts'],
     environment: 'node',
     coverage: {
       provider: 'v8',
