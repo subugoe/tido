@@ -1,6 +1,6 @@
 import FilterTree from '@/components/panel/views/annotations/filters/FilterTree.tsx'
-import { updateNodesSelection } from '@/utils/filter-tree.ts'
-import { getSelectedTypesFromNode, mergeTypes } from '@/utils/annotations.ts'
+import { applySelectionToDynamicTypes, updateNodesSelection } from '@/utils/filter-tree.ts'
+import { getSelectedTypesFromFilters } from '@/utils/annotations.ts'
 import { getVisibleAnnotationTypes } from '@/utils/text.ts'
 import { FC, useEffect, useState } from 'react'
 import { FilterNodeWithSelection } from '@/types'
@@ -33,31 +33,16 @@ const MultipleRootFilter: FC = () => {
   }, [panelState.panelViews, annotationTypesBySource, dynamicAnnotationTypes])
 
   const handleToggle = (path: number[]) => {
-    let newFilters: FilterNodeWithSelection[] = [...annotationFilters]
-    newFilters = updateNodesSelection(path, newFilters)
+    const newFilters: FilterNodeWithSelection[] = updateNodesSelection(path, annotationFilters)
     setAnnotationFilters(newFilters)
 
     if (!annotationsConfig.filters) {
-      // Without configured filters the selection state lives in dynamicAnnotationTypes. Only the types on
-      // screen are touched; the ones contributed by other items keep their state.
-      const toggledTypes = new Map<string, boolean>()
-      newFilters.forEach(node => (node.types ?? []).forEach(type => toggledTypes.set(type as string, !!node.selected)))
-
-      setDynamicAnnotationTypes(previous => previous.map(entry => (
-        toggledTypes.has(entry.type) ? { ...entry, selected: toggledTypes.get(entry.type) } : entry
-      )))
+      // Without configured filters the selection state lives in dynamicAnnotationTypes
+      setDynamicAnnotationTypes(previous => applySelectionToDynamicTypes(newFilters, previous))
       return
     }
 
-    let types: AnnotationTypesDict = {}
-    newFilters.forEach(node => {
-      const nodeTypes = getSelectedTypesFromNode(node)
-      if (Object.hasOwn(nodeTypes, 'Variant')) {
-        const selectedWitnesses = nodeTypes['Variant']
-        nodeTypes['Variant'] = witnesses.map(w => w.idno).filter(idno => selectedWitnesses.includes(idno))
-      }
-      types = mergeTypes(types, nodeTypes)
-    })
+    const types = getSelectedTypesFromFilters(newFilters, witnesses)
     setTimeout(() => setSelectedAnnotationTypes(types), 100)
   }
 

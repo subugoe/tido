@@ -39,6 +39,21 @@ function mergeTypes(target: AnnotationTypesDict, source: AnnotationTypesDict): A
   return result
 }
 
+// The annotation types selected in configured filter nodes. A selected Variant node keeps only the witnesses
+// the panel knows, in the order of the panel's witnesses.
+function getSelectedTypesFromFilters(filters: FilterNodeWithSelection[], witnesses: Witness[]): AnnotationTypesDict {
+  let types: AnnotationTypesDict = {}
+  filters.forEach(node => {
+    const nodeTypes = getSelectedTypesFromNode(node)
+    if (Object.hasOwn(nodeTypes, 'Variant')) {
+      const selectedWitnesses = nodeTypes['Variant']
+      nodeTypes['Variant'] = witnesses.map(witness => witness.idno).filter(idno => selectedWitnesses.includes(idno))
+    }
+    types = mergeTypes(types, nodeTypes)
+  })
+  return types
+}
+
 function getSelectedTypesFromNode(node: FilterNodeWithSelection): AnnotationTypesDict {
   let types: AnnotationTypesDict = {}
   if (node.selected && node.types) {
@@ -343,6 +358,7 @@ export {
   validateWitness,
   getSelectedTypes,
   getSelectedTypesFromNode,
+  getSelectedTypesFromFilters,
   mergeTypes,
   getFilteredAnnotations,
   isFiltered,

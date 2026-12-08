@@ -30,8 +30,20 @@ function getTypeValue(type: FilterType) {
   return type
 }
 
+// Carries the selection of the filter nodes over to the discovered annotation types. Only the types the
+// nodes list change; types discovered on other items keep the state the user gave them.
+function applySelectionToDynamicTypes(filters: FilterNodeWithSelection[], dynamicTypes: DynamicAnnotationType[]): DynamicAnnotationType[] {
+  const selection = new Map<string, boolean>()
+  filters.forEach(node => (node.types ?? []).forEach(type => selection.set(type as string, !!node.selected)))
+
+  return dynamicTypes.map(entry => (
+    selection.has(entry.type) ? { ...entry, selected: selection.get(entry.type)! } : entry
+  ))
+}
+
 export {
   updateNodesSelection,
   updateNodeSelection,
-  getTypeValue
+  getTypeValue,
+  applySelectionToDynamicTypes
 }
