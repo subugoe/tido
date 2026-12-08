@@ -21,10 +21,14 @@ const KNOWN = {
   settings: ['button-name', 'color-contrast'],
 }
 
+// Waits until the annotations are matched to the text: only then do targets get their highlight and link
+// styles, which axe has to see to check their contrast. The annotations toggle is enabled at that point and
+// fades in from half opacity - axe would measure the label mid-transition.
 const visitAndWait = (config) => {
   cy.visit(`/e2e.html?${config}`)
   cy.get(panelSelectors.panel).should('be.visible')
-  cy.get(panelSelectors.textContainer).should('not.be.empty')
+  cy.get(panelSelectors.textContainer).find('[data-annotation-ids]').should('exist')
+  cy.get(panelSelectors.annotationsToggle).should('be.enabled').and('have.css', 'opacity', '1')
 }
 
 describe('Accessibility', () => {

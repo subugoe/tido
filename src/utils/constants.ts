@@ -8,7 +8,8 @@ export const NESTED_TARGET_HOVER_CLASSES = ['outline', 'dark:outline-muted-foreg
 export const SELECTED_ANNOTATION_CLASSES = ['bg-annotation-selected']
 export const SELECTED_ANNOTATION_ATTRIBUTE = 'data-annotation-selected'
 export const HIGHLIGHTING_STYLE = ['bg-accent', 'relative', 'cursor-pointer']
-export const CROSS_REF_TARGET_STYLE = ['text-blue-500', 'underline']
+// blue-700 / blue-400 keep the link text above the WCAG AA contrast ratio (4.5:1) in light and dark mode
+export const CROSS_REF_TARGET_STYLE = ['text-blue-700', 'dark:text-blue-400', 'underline']
 export const CROSS_REF_ATTRIBUTE = 'data-target'
 export const CROSS_REF_REL_ATTRIBUTE = 'rel'
 export const CROSS_REF_REL_STYLE = ['bg-yellow-200']

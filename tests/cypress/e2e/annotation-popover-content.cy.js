@@ -249,7 +249,7 @@ describe('Annotation popover content', () => {
 
     it('Gives the target the cross ref link style only', () => {
       target('#all-about-it')
-        .should('have.class', 'text-blue-500')
+        .should('have.class', 'text-blue-700')
         .and('have.class', 'underline')
         .and('not.have.class', 'bg-accent')
         .and('not.have.attr', 'data-annotation-ids')
@@ -299,7 +299,7 @@ describe('Annotation popover content', () => {
 
       links.forEach((link) => {
         target(link)
-          .should('have.class', 'text-blue-500')
+          .should('have.class', 'text-blue-700')
           .and('have.class', 'underline')
       })
     })
@@ -362,7 +362,7 @@ describe('Annotation popover content', () => {
         .and('contain', annotation('annotation-4'))
       target('#netherfield')
         .should('have.class', 'bg-accent')
-        .and('have.class', 'text-blue-500')
+        .and('have.class', 'text-blue-700')
         .and('have.class', 'underline')
     })
 
