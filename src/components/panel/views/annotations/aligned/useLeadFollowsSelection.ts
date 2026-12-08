@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { usePanel } from '@/contexts/PanelContext.tsx'
+import { SelectedAnnotation } from '@/types'
 import { scrollProgrammatically } from '@/utils/dom.ts'
 import { SYNC_SCROLL_THRESHOLD_TOP } from '@/utils/scroller.ts'
 
@@ -40,8 +41,16 @@ export function useLeadFollowsSelection({ entriesById, rootOf, followLead, layou
     scrollProgrammatically(text, top)
   }
 
+  // A selection whose entry is not in the column yet - made before its text had rendered its target,
+  // as one from the config - waits for a layout that has it. Each selection is followed once: a
+  // regrouping of the column scrolls nothing.
+  const appliedSelectionRef = useRef<SelectedAnnotation | null>(null)
   useEffect(() => {
-    if (!selectedAnnotation?.annotation || !layoutReady) return
+    if (!layoutReady) {
+      appliedSelectionRef.current = null
+      return
+    }
+    if (!selectedAnnotation?.annotation || appliedSelectionRef.current === selectedAnnotation) return
     const scroller = getScroller()
     const { origin, annotation, contentUrl } = selectedAnnotation
 
@@ -50,6 +59,7 @@ export function useLeadFollowsSelection({ entriesById, rootOf, followLead, layou
     // text and its lines broke anew.
     const text = contentUrl ? scroller.getText(contentUrl) : null
     if ((origin === 'annotation' || origin === 'text') && text) {
+      appliedSelectionRef.current = selectedAnnotation
       const entry = entriesById.get(rootOf(annotation.id) ?? annotation.id)
       if (entry && entry.contentUrl === contentUrl && !isInView(entry, text)) {
         scrollTextToEntry(entry.annotation.id)
@@ -62,8 +72,11 @@ export function useLeadFollowsSelection({ entriesById, rootOf, followLead, layou
 
     // From elsewhere - config, bookmark, cross reference: the text is scrolled to the target and
     // leads, so the annotations view follows it there. A child annotation goes to the annotation it hangs off.
-    scrollTextToEntry(rootOf(annotation.id) ?? annotation.id)
-  }, [selectedAnnotation, layoutReady])
+    const rootId = rootOf(annotation.id) ?? annotation.id
+    if (!entriesById.has(rootId)) return
+    appliedSelectionRef.current = selectedAnnotation
+    scrollTextToEntry(rootId)
+  }, [selectedAnnotation, layoutReady, entriesById])
 
   return { scrollTextToEntry }
 }

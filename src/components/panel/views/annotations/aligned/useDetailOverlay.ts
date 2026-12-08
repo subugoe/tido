@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePanel } from '@/contexts/PanelContext.tsx'
+import { SelectedAnnotation } from '@/types'
 import { getItemHeight, getMemberIds } from '@/utils/aligned-layout.ts'
 import * as detailOverlay from '@/utils/detail-overlay.ts'
 
@@ -68,10 +69,18 @@ export function useDetailOverlay({ layoutReady, lookup, selectedRoot, shownIds, 
   // child annotation of the first level on its way down open in the column - there is no deeper level.
   // Taking the selection away collapses the row: a group stays open, a single annotation closes.
   // Only a change of the selection does this - a regrouping of the column keeps the overlay as it is.
+  // A selection whose annotation is not in the column yet - made before its text had rendered its
+  // target, as one from the config - waits for a layout that has it.
+  const appliedSelectionRef = useRef<SelectedAnnotation | null>(null)
   useEffect(() => {
     const annotation = selectedAnnotation?.annotation
-    if (!layoutReady) return
+    if (!layoutReady) {
+      appliedSelectionRef.current = null
+      return
+    }
+    if (appliedSelectionRef.current === selectedAnnotation) return
     if (!annotation) {
+      appliedSelectionRef.current = selectedAnnotation
       const open = overlayRef.current
       if (open) setOverlay(detailOverlay.isGroupOverlay(open) ? detailOverlay.setOpenRow(open, null) : null)
       return
@@ -79,6 +88,7 @@ export function useDetailOverlay({ layoutReady, lookup, selectedRoot, shownIds, 
 
     const chain = detailOverlay.getAncestorChain(annotation.id, parentOf, (id) => itemByAnnotation.has(id))
     if (chain.length === 0) return
+    appliedSelectionRef.current = selectedAnnotation
 
     const [root, child] = chain
     const prev = overlayRef.current
@@ -92,7 +102,7 @@ export function useDetailOverlay({ layoutReady, lookup, selectedRoot, shownIds, 
     // only to an overlay that was not open yet, so it stays on a row the user opened
     const byUser = selectedAnnotation.origin === 'annotation' || selectedAnnotation.origin === 'text'
     if (byUser && opened) requestFocus()
-  }, [selectedAnnotation, layoutReady])
+  }, [selectedAnnotation, layoutReady, itemByAnnotation])
 
   // A filter that takes members away takes them out of the overlay too - and the selection with the
   // member it hangs off. A single annotation left in the overlay is open only as the selected one.
