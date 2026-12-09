@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CustomError } from '@/utils/custom-error.ts'
 import { PanelConfig } from '@/types'
 import { PanelLoaders, resolvePanelResources } from '@/utils/panel-resolve.ts'
 
 const base = 'http://api.test'
+vi.stubGlobal('window', { location: { origin: base } })
 const itemUrl = (name: string) => `${base}/items/${name}.json`
 const manifestUrl = (name: string) => `${base}/manifests/${name}.json`
 const collectionUrl = (name: string) => `${base}/collections/${name}.json`
@@ -43,7 +44,7 @@ describe('resolvePanelResources', () => {
     )
 
     expect(result).toMatchObject({ item: { id: itemUrl('i') }, manifest: { id: manifestUrl('m') }, collection: { id: collectionUrl('c') } })
-    expect(calls).toEqual([`item ${itemUrl('i')}`, `manifest ${manifestUrl('m')}`, `collection ${collectionUrl('c')}`])
+    expect(calls).toEqual([`collection ${collectionUrl('c')}`, `manifest ${manifestUrl('m')}`, `item ${itemUrl('i')}`])
   })
 
   it('opens the first item of a configured manifest', async () => {
@@ -70,16 +71,23 @@ describe('resolvePanelResources', () => {
   })
 
   it.each([
-    ['item', { item: `${base}/manifests/m.json` }, 'error_invalid_item_url'],
-    ['manifest', { manifest: `${base}/items/i.json` }, 'error_invalid_manifest_url'],
-    ['collection', { collection: `${base}/items/i.json` }, 'error_invalid_collection_url'],
-  ])('rejects a URL that is not an %s URL, before loading anything', async (_, config, message) => {
+    ['item', { item: 'http://' }, 'error_invalid_item_url'],
+    ['manifest', { manifest: 'http://' }, 'error_invalid_manifest_url'],
+    ['collection', { collection: 'http://' }, 'error_invalid_collection_url'],
+  ])('rejects a malformed %s URL, before loading anything', async (_, config, message) => {
     const { loaders, calls } = stubLoaders()
     const result = await resolve(config, loaders)
 
     expect(errorMessage(result)).toBe(message)
     expect((result as { error: CustomError }).error.options).toEqual({ url: Object.values(config)[0] })
     expect(calls).toEqual([])
+  })
+
+  it('accepts well-formed URLs of any shape, since DTS ones do not follow the TextAPI pattern', async () => {
+    const { loaders } = stubLoaders()
+    const result = await resolve({ item: `${base}/dts/resource?id=x` }, loaders)
+
+    expect(errorMessage(result)).toBeNull()
   })
 
   it('fails when the config names neither a collection nor a manifest nor an item', async () => {
