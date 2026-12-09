@@ -116,7 +116,7 @@ const AlignedDetailOverlay: FC<Props> = ({ overlay, anchor, listRef, scrollConta
   const title = isGroup ? getGroupName(annotations.length) : getAnnotationTitle(typeLabel, getAnnotationLabel(firstAnnotation))
 
   const openChild = (rowId: string) => (child: Annotation) => {
-    const open = overlay.openRow === rowId && overlay.openChild === child.id
+    const open = overlay.selectedRow === rowId && overlay.openChild === child.id
     actions.setOpenChild(rowId, open ? null : child.id)
   }
 
@@ -169,7 +169,8 @@ const AlignedDetailOverlay: FC<Props> = ({ overlay, anchor, listRef, scrollConta
       </Button>
     </div>
 
-    {/* A single annotation shows its body right away; a group lists its members as rows, one open at a time. */}
+    {/* A single annotation shows its body right away; a group lists its members as rows - several may be
+        open, one of them selected. */}
     {!isGroup && <div
       id={bodyId}
       data-annotation-row={firstAnnotation.id}
@@ -189,11 +190,12 @@ const AlignedDetailOverlay: FC<Props> = ({ overlay, anchor, listRef, scrollConta
       {annotations.map((annotation) => <AnnotationRow
         key={annotation.id}
         annotation={annotation}
-        expanded={overlay.openRow === annotation.id}
+        expanded={overlay.openRows.includes(annotation.id)}
+        selected={overlay.selectedRow === annotation.id}
         showTextHover={pointer === 'none'}
         childrenOf={childrenOf}
         onToggle={() => actions.toggleRow(annotation.id)}
-        openChildId={overlay.openRow === annotation.id ? overlay.openChild : null}
+        openChildId={overlay.selectedRow === annotation.id ? overlay.openChild : null}
         onOpenChild={openChild(annotation.id)}
       />)}
     </ul>}

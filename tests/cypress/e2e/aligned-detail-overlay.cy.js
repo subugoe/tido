@@ -83,7 +83,7 @@ describe('Aligned annotations detail overlay', () => {
     overlay().find(row(watery)).should('not.exist')
   })
 
-  it('Opens a group as one overlay without a selection; a row is selected exactly while it is open', () => {
+  it('Opens a group as one overlay without a selection; several rows open, one of them selected', () => {
     open()
     openEntry(watery)
 
@@ -98,28 +98,37 @@ describe('Aligned annotations detail overlay', () => {
       overlay().find('[data-annotation-row] > button[aria-expanded="true"]').should('have.length', 0)
       cy.get('[data-aligned-list] [data-selected]').should('not.exist')
 
-      // a row selects its annotation; the next one takes its place
+      // a row selects its annotation; the next one opens next to it and takes the selection over
       overlay().find(row(members[0])).find('> button').click()
       overlay().find(row(members[0])).find('> button').should('have.attr', 'aria-expanded', 'true')
       cy.get(`[data-annotation="${members[0]}"]`).should('have.attr', 'data-selected', 'true')
 
       overlay().find(row(members[1])).find('> button').click()
       overlay().find(row(members[1])).find('> button').should('have.attr', 'aria-expanded', 'true')
-      overlay().find(row(members[0])).find('> button').should('have.attr', 'aria-expanded', 'false')
+      overlay().find(row(members[0])).find('> button').should('have.attr', 'aria-expanded', 'true')
+      overlay().find(row(members[0])).should('not.have.attr', 'data-selected')
       cy.get(`[data-annotation="${members[1]}"]`).should('have.attr', 'data-selected', 'true')
 
-      // collapsed, the row takes its selection with it - the group stays open
-      overlay().find(row(members[1])).find('> button').click()
-      overlay().find('[data-annotation-row] > button[aria-expanded="true"]').should('have.length', 0)
+      // a row that is open already takes the selection back, both stay open
+      overlay().find(row(members[0])).find('> button').click()
+      overlay().find('[data-annotation-row] > button[aria-expanded="true"]').should('have.length', 2)
+      cy.get(`[data-annotation="${members[0]}"]`).should('have.attr', 'data-selected', 'true')
+
+      // collapsed, the selected row takes its selection with it - the other row and the group stay open
+      overlay().find(row(members[0])).find('> button').click()
+      overlay().find(row(members[0])).find('> button').should('have.attr', 'aria-expanded', 'false')
+      overlay().find(row(members[1])).find('> button').should('have.attr', 'aria-expanded', 'true')
       cy.get('[data-aligned-list] [data-selected]').should('not.exist')
       overlay().should('exist')
 
-      // Escape takes one level at a time: the expanded row, then the overlay
+      // Escape takes one level at a time: the selected row, the rows still open, then the overlay
       overlay().find(row(members[0])).find('> button').click()
       cy.focused().type('{esc}')
-      overlay().find('[data-annotation-row] > button[aria-expanded="true"]').should('have.length', 0)
+      overlay().find(row(members[0])).find('> button').should('have.attr', 'aria-expanded', 'false')
       overlay().find(row(members[0])).find('> button').should('have.focus')
       cy.get('[data-aligned-list] [data-selected]').should('not.exist')
+      cy.focused().type('{esc}')
+      overlay().find('[data-annotation-row] > button[aria-expanded="true"]').should('have.length', 0)
       cy.focused().type('{esc}')
       overlay().should('not.exist')
     })

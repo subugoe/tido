@@ -6,12 +6,12 @@ const group = ['a', 'b', 'c']
 describe('openOverlay', () => {
   it('opens a single annotation with its row shown', () => {
     const overlay = detailOverlay.openOverlay(null, ['a'])
-    expect(overlay).toMatchObject({ annotationIds: ['a'], openRow: 'a', openChild: null })
+    expect(overlay).toMatchObject({ annotationIds: ['a'], selectedRow: 'a', openChild: null })
   })
 
   it('opens a group with no row expanded unless one is asked for', () => {
-    expect(detailOverlay.openOverlay(null, group)?.openRow).toBeNull()
-    expect(detailOverlay.openOverlay(null, group, 'b')?.openRow).toBe('b')
+    expect(detailOverlay.openOverlay(null, group)?.selectedRow).toBeNull()
+    expect(detailOverlay.openOverlay(null, group, 'b')?.selectedRow).toBe('b')
   })
 
   it('replaces the open overlay with another one', () => {
@@ -19,11 +19,11 @@ describe('openOverlay', () => {
     expect(state?.annotationIds).toEqual(['x'])
   })
 
-  it('keeps the open group and expands the member asked for', () => {
+  it('keeps the open group and expands the member asked for, next to the rows open', () => {
     const opened = detailOverlay.openOverlay(null, group, 'a')
     const state = detailOverlay.openOverlay(opened, ['b', 'c'], 'b')
     expect(state?.key).toBe(opened?.key)
-    expect(state?.openRow).toBe('b')
+    expect(state).toMatchObject({ selectedRow: 'b', openRows: ['a', 'b'] })
   })
 
   it('keeps the open overlay as it is when the same item opens again without a row', () => {
@@ -32,21 +32,42 @@ describe('openOverlay', () => {
   })
 })
 
-describe('setOpenRow', () => {
-  it('shows one row at a time and closes what was open below the previous one', () => {
+describe('selectRow', () => {
+  it('opens the row next to the ones open, moves the selection and closes the child annotation of the previous one', () => {
     let state = detailOverlay.setOpenChild(detailOverlay.openOverlay(null, group, 'a'), 'a', 'a1')
-    state = detailOverlay.setOpenRow(state, 'b')
-    expect(state).toMatchObject({ openRow: 'b', openChild: null })
+    state = detailOverlay.selectRow(state, 'b')
+    expect(state).toMatchObject({ openRows: ['a', 'b'], selectedRow: 'b', openChild: null })
   })
 
-  it('collapses a group row, never the row of a single annotation', () => {
-    expect(detailOverlay.setOpenRow(detailOverlay.openOverlay(null, group, 'a'), null)?.openRow).toBeNull()
-    expect(detailOverlay.setOpenRow(detailOverlay.openOverlay(null, ['a']), null)?.openRow).toBe('a')
+  it('selects a row that is open already without opening it twice', () => {
+    let state = detailOverlay.selectRow(detailOverlay.openOverlay(null, group, 'a'), 'b')
+    state = detailOverlay.selectRow(state, 'a')
+    expect(state).toMatchObject({ openRows: ['a', 'b'], selectedRow: 'a' })
+  })
+
+  it('collapses the selected row of a group with null, never the row of a single annotation', () => {
+    const state = detailOverlay.selectRow(detailOverlay.openOverlay(null, group, 'a'), 'b')
+    expect(detailOverlay.selectRow(state, null)).toMatchObject({ openRows: ['a'], selectedRow: null })
+    expect(detailOverlay.selectRow(detailOverlay.openOverlay(null, ['a']), null)).toMatchObject({ openRows: ['a'], selectedRow: 'a' })
   })
 
   it('ignores a row the overlay does not hold', () => {
     const state = detailOverlay.openOverlay(null, group, 'a')
-    expect(detailOverlay.setOpenRow(state, 'x')).toBe(state)
+    expect(detailOverlay.selectRow(state, 'x')).toBe(state)
+  })
+})
+
+describe('collapseRow', () => {
+  it('collapses an open row that is not selected and keeps the selection', () => {
+    const state = detailOverlay.selectRow(detailOverlay.openOverlay(null, group, 'a'), 'b')
+    expect(detailOverlay.collapseRow(state, 'a')).toMatchObject({ openRows: ['b'], selectedRow: 'b' })
+  })
+})
+
+describe('setOpenChild', () => {
+  it('selects the row it opens a child annotation below, keeping the others open', () => {
+    const state = detailOverlay.setOpenChild(detailOverlay.openOverlay(null, group, 'a'), 'b', 'b1')
+    expect(state).toMatchObject({ openRows: ['a', 'b'], selectedRow: 'b', openChild: 'b1' })
   })
 })
 
@@ -63,9 +84,19 @@ describe('closeDeepest', () => {
   it('collapses the open row of a group before it closes the overlay', () => {
     let state = detailOverlay.setOpenChild(detailOverlay.openOverlay(null, group, 'b'), 'b', 'b1')
     state = detailOverlay.closeDeepest(state)
-    expect(state).toMatchObject({ openRow: 'b', openChild: null })
+    expect(state).toMatchObject({ selectedRow: 'b', openChild: null })
     state = detailOverlay.closeDeepest(state)
-    expect(state).toMatchObject({ annotationIds: group, openRow: null })
+    expect(state).toMatchObject({ annotationIds: group, selectedRow: null })
+    state = detailOverlay.closeDeepest(state)
+    expect(state).toBeNull()
+  })
+
+  it('collapses the selected row, then the rows still open, then closes the overlay', () => {
+    let state = detailOverlay.selectRow(detailOverlay.openOverlay(null, group, 'a'), 'b')
+    state = detailOverlay.closeDeepest(state)
+    expect(state).toMatchObject({ openRows: ['a'], selectedRow: null })
+    state = detailOverlay.closeDeepest(state)
+    expect(state).toMatchObject({ openRows: [], selectedRow: null })
     state = detailOverlay.closeDeepest(state)
     expect(state).toBeNull()
   })
@@ -74,7 +105,12 @@ describe('closeDeepest', () => {
 describe('pruneOverlay', () => {
   it('drops members that are no longer shown and keeps the open row if it stays', () => {
     const state = detailOverlay.pruneOverlay(detailOverlay.openOverlay(null, group, 'c'), (id) => id !== 'a')
-    expect(state).toMatchObject({ annotationIds: ['b', 'c'], openRow: 'c', key: 'b|c' })
+    expect(state).toMatchObject({ annotationIds: ['b', 'c'], selectedRow: 'c', key: 'b|c' })
+  })
+
+  it('drops open rows that are no longer shown', () => {
+    const opened = detailOverlay.selectRow(detailOverlay.openOverlay(null, group, 'a'), 'b')
+    expect(detailOverlay.pruneOverlay(opened, (id) => id !== 'a')).toMatchObject({ openRows: ['b'], selectedRow: 'b' })
   })
 
   it('closes the overlay when no member is left', () => {
@@ -83,7 +119,7 @@ describe('pruneOverlay', () => {
 
   it('shows the last member of a group as a single annotation', () => {
     const state = detailOverlay.pruneOverlay(detailOverlay.openOverlay(null, group, 'a'), (id) => id === 'b')
-    expect(state).toMatchObject({ annotationIds: ['b'], openRow: 'b' })
+    expect(state).toMatchObject({ annotationIds: ['b'], selectedRow: 'b' })
   })
 })
 
@@ -92,7 +128,7 @@ describe('getAnchorId', () => {
     const overlay = detailOverlay.openOverlay(null, group, 'b')!
     expect(detailOverlay.getAnchorId(overlay, 'c')).toBe('c')
     expect(detailOverlay.getAnchorId(overlay, 'x')).toBe('b')
-    expect(detailOverlay.getAnchorId({ ...overlay, openRow: null }, null)).toBe('a')
+    expect(detailOverlay.getAnchorId({ ...overlay, selectedRow: null }, null)).toBe('a')
   })
 })
 

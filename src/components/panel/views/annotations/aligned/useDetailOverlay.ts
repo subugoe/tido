@@ -14,9 +14,9 @@ interface Options {
   scrollTextToEntry: (annotationId: string) => void
 }
 
-// The detail overlay of the aligned column: at most one, laid over the aligned item it stands for. It
-// follows the selection and the selection follows it - the selected annotation is what the overlay
-// shows deepest down. Its state is mirrored in a ref, so a handler can work out the next state and act
+// The detail overlay of the aligned column: at most one, laid over the aligned item it stands for. Several
+// of its rows may be open, one of them selected. It follows the selection and the selection follows it -
+// the selected annotation is what the overlay shows deepest down. Its state is mirrored in a ref, so a handler can work out the next state and act
 // on it (focus, selection) in one go.
 export function useDetailOverlay({ layoutReady, lookup, selectedRoot, shownIds, scrollTextToEntry }: Options) {
   const { annotationsById, entriesById, itemByAnnotation, parentOf } = lookup
@@ -48,11 +48,11 @@ export function useDetailOverlay({ layoutReady, lookup, selectedRoot, shownIds, 
     setSelectedAnnotation({ annotation, origin: 'annotation', contentUrl })
   }, [])
 
-  // The selection is what the overlay shows deepest down: the open child annotation of its open row,
-  // else that row - with no row open there is none. A child annotation is selected in the text of
+  // The selection is what the overlay shows deepest down: the open child annotation of its selected row,
+  // else that row - with no row selected there is none. A child annotation is selected in the text of
   // the annotation it hangs off, which is the one that leads then.
   const selectDeepest = useCallback((next: DetailOverlay | null) => {
-    const row = next?.openRow
+    const row = next?.selectedRow
     if (!row) {
       setSelectedAnnotation(null)
       return
@@ -65,9 +65,9 @@ export function useDetailOverlay({ layoutReady, lookup, selectedRoot, shownIds, 
 
   // The overlay follows the selection: whatever selects an annotation of the column - its entry, its
   // target in the text, the popover, the config or a bookmark - opens the overlay of its aligned item, with its
-  // row open. A selected child annotation opens the overlay of the annotation it hangs off, with the
+  // row open and selected; rows open next to it stay open. A selected child annotation opens the overlay of the annotation it hangs off, with the
   // child annotation of the first level on its way down open in the column - there is no deeper level.
-  // Taking the selection away collapses the row: a group stays open, a single annotation closes.
+  // Taking the selection away collapses the selected row: a group stays open, a single annotation closes.
   // Only a change of the selection does this - a regrouping of the column keeps the overlay as it is.
   // A selection whose annotation is not in the column yet - made before its text had rendered its
   // target, as one from the config - waits for a layout that has it.
@@ -82,7 +82,7 @@ export function useDetailOverlay({ layoutReady, lookup, selectedRoot, shownIds, 
     if (!annotation) {
       appliedSelectionRef.current = selectedAnnotation
       const open = overlayRef.current
-      if (open) setOverlay(detailOverlay.isGroupOverlay(open) ? detailOverlay.setOpenRow(open, null) : null)
+      if (open) setOverlay(detailOverlay.isGroupOverlay(open) ? detailOverlay.selectRow(open, null) : null)
       return
     }
 
@@ -114,10 +114,10 @@ export function useDetailOverlay({ layoutReady, lookup, selectedRoot, shownIds, 
       setSelectedAnnotation(null)
       return
     }
-    if (next && !detailOverlay.isGroupOverlay(next) && next.openRow !== selectedRoot) setOverlay(null)
+    if (next && !detailOverlay.isGroupOverlay(next) && next.selectedRow !== selectedRoot) setOverlay(null)
   }, [shownIds])
 
-  // The aligned item the overlay is attached to: the one holding the selected member, else its open row,
+  // The aligned item the overlay is attached to: the one holding the selected member, else its selected row,
   // else any member - it re-attaches when the column regroups. With none of them left in the
   // column the overlay closes.
   const anchorItem = useMemo(() => {
@@ -162,13 +162,15 @@ export function useDetailOverlay({ layoutReady, lookup, selectedRoot, shownIds, 
   // child annotation column calls into the latest ones (see usePublishChildAnnotationColumn).
   const overlayActions: DetailOverlayActions = {
     close,
-    // A row is open exactly while its annotation - or a child annotation of it - is selected.
+    // Several rows may be open, one of them selected. A click on the selected row collapses it and takes
+    // the selection away; a click on any other row - collapsed or open - selects it: the selection moves
+    // over and the rows open stay open.
     toggleRow: (annotationId) => {
-      if (overlayRef.current?.openRow === annotationId) {
-        selectDeepest(setOverlay(detailOverlay.setOpenRow(overlayRef.current, null)))
+      if (overlayRef.current?.selectedRow === annotationId) {
+        selectDeepest(setOverlay(detailOverlay.selectRow(overlayRef.current, null)))
         return
       }
-      // opening a row selects its annotation, which opens it through the selection
+      // selecting a row's annotation opens and selects the row through the selection
       select(annotationsById.get(annotationId) ?? null, entriesById.get(annotationId)?.contentUrl)
     },
     setOpenChild: (rowId, child) => {
@@ -185,7 +187,7 @@ export function useDetailOverlay({ layoutReady, lookup, selectedRoot, shownIds, 
       selectDeepest(next)
       // the focus may have been in what just closed - it goes to the button that opens it again
       const closedChild = prev?.openChild
-      const collapsedRow = prev?.openRow
+      const collapsedRow = prev?.selectedRow ?? prev?.openRows[0]
       if (closedChild) focusInPanel(`[data-child-annotation-link="${CSS.escape(closedChild)}"] > button`)
       else if (collapsedRow) focusInPanel(`[data-annotation-row="${CSS.escape(collapsedRow)}"] > button`)
     },

@@ -11,51 +11,68 @@ export function isGroupOverlay(overlay: DetailOverlay): boolean {
   return overlay.annotationIds.length > 1
 }
 
-// The row an overlay shows when nothing more is asked of it: a single annotation always shows its own.
+// The row an overlay selects when nothing more is asked of it: a single annotation always selects its own.
 function defaultRow(annotationIds: string[]): string | null {
   return annotationIds.length === 1 ? annotationIds[0] : null
 }
 
-// Opens the overlay for the annotations of an aligned item, with the given row open. When the open overlay
-// already holds that row - a member of its group selected, its snapshot surviving a regrouping - or
-// stands for the same annotations, it stays and only that row opens. Anything else replaces it.
+// Opens the overlay for the annotations of an aligned item, with the given row open and selected. When the
+// open overlay already holds that row - a member of its group selected, its snapshot surviving a
+// regrouping - or stands for the same annotations, it stays: the rows open in it stay open and only the
+// selection moves to that row. Anything else replaces it.
 export function openOverlay(overlay: DetailOverlay | null, annotationIds: string[], row: string | null = null): DetailOverlay | null {
   if (annotationIds.length === 0) return overlay
 
   const staysOpen = overlay && (row ? overlay.annotationIds.includes(row) : overlay.key === getOverlayKey(annotationIds))
-  if (staysOpen) return row ? setOpenRow(overlay, row) : overlay
+  if (staysOpen) return row ? selectRow(overlay, row) : overlay
 
+  const selectedRow = row ?? defaultRow(annotationIds)
   return {
     key: getOverlayKey(annotationIds),
     annotationIds,
-    openRow: row ?? defaultRow(annotationIds),
+    openRows: selectedRow ? [selectedRow] : [],
+    selectedRow,
     openChild: null
   }
 }
 
-// Shows the body of one row - the rows of a group are an accordion - or, with null, of none. The
-// child annotation open below another row closes with it.
-export function setOpenRow(overlay: DetailOverlay | null, row: string | null): DetailOverlay | null {
+// Selects one row and opens it - the rows open next to it stay open, the selection just moves over. The
+// child annotation open below the previously selected row closes. With null the selected row collapses
+// and nothing is selected - the row of a single annotation never collapses.
+export function selectRow(overlay: DetailOverlay | null, row: string | null): DetailOverlay | null {
   if (!overlay) return overlay
-  if (row !== null && !overlay.annotationIds.includes(row)) return overlay
-  const openRow = row ?? defaultRow(overlay.annotationIds)
-  if (openRow === overlay.openRow) return overlay
-  return { ...overlay, openRow, openChild: null }
+  if (row === null) return overlay.selectedRow ? collapseRow(overlay, overlay.selectedRow) : overlay
+  if (!overlay.annotationIds.includes(row)) return overlay
+  if (row === overlay.selectedRow) return overlay
+  const openRows = overlay.openRows.includes(row) ? overlay.openRows : [...overlay.openRows, row]
+  return { ...overlay, openRows, selectedRow: row, openChild: null }
+}
+
+// Collapses one row; collapsed, it gives up the selection and the child annotation open below it. The row
+// of a single annotation never collapses.
+export function collapseRow(overlay: DetailOverlay | null, row: string): DetailOverlay | null {
+  if (!overlay || !overlay.openRows.includes(row) || !isGroupOverlay(overlay)) return overlay
+  const openRows = overlay.openRows.filter((id) => id !== row)
+  if (row !== overlay.selectedRow) return { ...overlay, openRows }
+  return { ...overlay, openRows, selectedRow: null, openChild: null }
 }
 
 // Opens a child annotation of a row - replacing the one open - or, with null, closes it. The row itself
-// opens too.
+// opens and is selected too.
 export function setOpenChild(overlay: DetailOverlay | null, row: string, child: string | null): DetailOverlay | null {
   if (!overlay || !overlay.annotationIds.includes(row)) return overlay
-  return { ...overlay, openRow: row, openChild: child }
+  return { ...selectRow(overlay, row)!, openChild: child }
 }
 
-// What Escape closes, one level at a time: the open child annotation, else the open row of a
-// group, else the overlay itself. The row of a single annotation is never collapsed - its overlay closes.
+// What Escape closes, one level at a time: the open child annotation, else the selected row of a group,
+// else the rows still open in a group, else the overlay itself. The row of a single annotation is never
+// collapsed - its overlay closes.
 export function closeDeepest(overlay: DetailOverlay | null): DetailOverlay | null {
   if (!overlay) return overlay
-  if (overlay.openRow && overlay.openChild !== null) return setOpenChild(overlay, overlay.openRow, null)
-  if (overlay.openRow && isGroupOverlay(overlay)) return setOpenRow(overlay, null)
+  if (overlay.selectedRow && overlay.openChild !== null) return setOpenChild(overlay, overlay.selectedRow, null)
+  if (!isGroupOverlay(overlay)) return null
+  if (overlay.selectedRow) return collapseRow(overlay, overlay.selectedRow)
+  if (overlay.openRows.length > 0) return { ...overlay, openRows: [] }
   return null
 }
 
@@ -66,20 +83,23 @@ export function pruneOverlay(overlay: DetailOverlay | null, isShown: (annotation
   if (annotationIds.length === overlay.annotationIds.length) return overlay
   if (annotationIds.length === 0) return null
 
-  const rowKept = overlay.openRow !== null && annotationIds.includes(overlay.openRow)
+  const rowKept = overlay.selectedRow !== null && annotationIds.includes(overlay.selectedRow)
+  const selectedRow = rowKept ? overlay.selectedRow : defaultRow(annotationIds)
+  const openRows = overlay.openRows.filter((id) => annotationIds.includes(id))
   return {
     key: getOverlayKey(annotationIds),
     annotationIds,
-    openRow: rowKept ? overlay.openRow : defaultRow(annotationIds),
+    openRows: selectedRow && !openRows.includes(selectedRow) ? [...openRows, selectedRow] : openRows,
+    selectedRow,
     openChild: rowKept ? overlay.openChild : null
   }
 }
 
 // The annotation the overlay is attached to in the column: the given selected annotation if the overlay
-// holds it, else its open row, else its first member.
+// holds it, else its selected row, else its first member.
 export function getAnchorId(overlay: DetailOverlay, selectedId: string | null | undefined): string {
   if (selectedId && overlay.annotationIds.includes(selectedId)) return selectedId
-  return overlay.openRow ?? overlay.annotationIds[0]
+  return overlay.selectedRow ?? overlay.annotationIds[0]
 }
 
 // The chain from a root annotation of the column down to the given annotation, outermost first:

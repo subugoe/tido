@@ -13,6 +13,8 @@ import AnnotationBody from '@/components/panel/views/annotations/aligned/Annotat
 interface Props {
   annotation: Annotation
   expanded: boolean
+  // the open row carrying the selection - defaults to expanded, where only one row opens at a time
+  selected?: boolean
   // Marks the row while its annotation is hovered elsewhere, e.g. at its target in the text.
   // Off while the pointer is in the detail overlay, whose own hover would mark every row of a group -
   // a row the pointer is on still shows its hover.
@@ -85,10 +87,10 @@ export const RowBody: FC<{
   </>
 }
 
-// One annotation in the detail overlay or in a column: a header that expands its body. A row is expanded
-// exactly while it is selected - or a child annotation of it is - so it has one look for both: a 2px frame
-// around its header and body. Hovered, it shows a 1px frame.
-const AnnotationRow: FC<Props> = ({ annotation, expanded, showTextHover = true, childrenOf, onToggle, onOpenChild, openChildId }) => {
+// One annotation in the detail overlay or in a column: a header that expands its body. Selected - itself or
+// a child annotation of it - it shows a 2px frame around its header and body; open but not selected, a
+// quiet 1px frame. Hovered, it shows a 1px frame in the primary color.
+const AnnotationRow: FC<Props> = ({ annotation, expanded, selected = expanded, showTextHover = true, childrenOf, onToggle, onOpenChild, openChildId }) => {
   const { onMouseEnter, onMouseLeave } = useHoverAnnotationsHandlers([annotation.id])
   const isHovered = useIsAnnotationHovered(annotation.id)
   const getTypeLabel = useTypeLabel()
@@ -108,13 +110,13 @@ const AnnotationRow: FC<Props> = ({ annotation, expanded, showTextHover = true, 
   return <li
     data-annotation-row={annotation.id}
     data-hovered={hovered || undefined}
-    data-selected={expanded || undefined}
+    data-selected={selected || undefined}
     onMouseEnter={() => { setPointerOnRow(true); onMouseEnter() }}
     onMouseLeave={() => { setPointerOnRow(false); onMouseLeave() }}
     className={cn(
       'rounded-md border',
-      // selected, else hovered: the 1px border
-      getFrameClass(expanded, hovered, 'border-transparent')
+      // selected, else hovered: the 1px border, else open: a quiet border around header and body
+      getFrameClass(selected, hovered, expanded ? 'border-border' : 'border-transparent')
     )}
   >
     <button

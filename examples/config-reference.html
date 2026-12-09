@@ -176,7 +176,7 @@
     <ul>
     <li><strong>Type:</strong> String</li>
     </ul>
-    <p>TextAPI collection URL.</p>
+    <p>TextAPI collection URL or DTS collection endpoint URL (see <a href="#dts">DTS</a>).</p>
     <hr>
     <h5><code>panels[i].hideEmptyViews</code></h5>
     <ul>
@@ -188,13 +188,13 @@
     <ul>
     <li><strong>Type:</strong> String</li>
     </ul>
-    <p>TextAPI item URL. If not specified, the first item of the collection will be used.</p>
+    <p>TextAPI item URL. If not specified, the first item of the collection will be used. For DTS sources this key is usually left out (see <a href="#dts">DTS</a>).</p>
     <hr>
     <h5><code>panels[i].manifest</code></h5>
     <ul>
     <li><strong>Type:</strong> String</li>
     </ul>
-    <p>TextAPI manifest URL. If not specified, the first manifest of the collection will be used.</p>
+    <p>TextAPI manifest URL or the collection endpoint URL of a DTS resource. If not specified, the first manifest of the collection will be used.</p>
     <hr>
     <h5><code>panels[i].selectedAnnotation</code></h5>
     <ul>
@@ -292,7 +292,7 @@
     <li><strong>Type:</strong> String[]</li>
     <li><strong>Default:</strong> <code>[]</code></li>
     </ul>
-    <p>Specifies a list of TextAPI collection URLs that appear in the global tree on the left. Users navigate and open new panels from those collections.</p>
+    <p>Specifies a list of TextAPI collection URLs, DTS entry point URLs or DTS collection endpoint URLs that appear in the global tree on the left. Users navigate and open new panels from those collections.</p>
     <hr>
     <h5><code>showAddNewPanelButton</code></h5>
     <ul>
@@ -355,7 +355,7 @@
     <li><strong>Type:</strong> String: <code>&quot;light&quot;</code> | <code>&quot;dark&quot;</code> | <code>&quot;system&quot;</code></li>
     <li><strong>Default:</strong> <code>&quot;system&quot;</code></li>
     </ul>
-    <p>Initial color scheme of the UI. <code>&quot;system&quot;</code> follows the <code>prefers-color-scheme</code> media query. Applies only when the user has not explicitly chosen a theme via the theme toggle — a persisted choice always takes precedence.</p>
+    <p>Initial color scheme of the UI. <code>&quot;system&quot;</code> follows the <code>prefers-color-scheme</code> media query. Applies only when the user has not explicitly chosen a theme via the theme toggle. A persisted choice always takes precedence.</p>
     <hr>
     <h5>Theming with CSS variables</h5>
     <p>The whole TIDO UI is driven by CSS custom properties defined on the <code>.tido</code> root (light) and <code>.tido.dark</code> (dark). Every component resolves colors through them, so you can apply a complete theme by overriding a few variables in your own stylesheet (loaded after the bundle):</p>

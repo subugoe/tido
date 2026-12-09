@@ -263,9 +263,12 @@ declare global {
     // the annotations of the column the overlay shows, in column order - a snapshot of the aligned item
     // it was opened from, kept when the column regroups
     annotationIds: string[]
-    // the one row whose body is shown, by annotation id - a single annotation's row is always shown
-    openRow: string | null
-    // the child annotation of the open row open in the column next to the list - there is one level of them
+    // the rows whose body is shown, by annotation id, in the order they were opened - a single
+    // annotation's row is always shown
+    openRows: string[]
+    // the open row that carries the selection - at most one, a single annotation's row always
+    selectedRow: string | null
+    // the child annotation of the selected row open in the column next to the list - there is one level of them
     openChild: string | null
   }
 
