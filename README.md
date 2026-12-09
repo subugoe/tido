@@ -1,6 +1,6 @@
  # TIDO
 
-Text vIewer for Digital Objects. A highly configurable client for the [TextAPI](https://subugoe.pages.gwdg.de/emo/text-api/) to display texts, annotations and images.
+Text vIewer for Digital Objects. A highly configurable client for the [TextAPI](https://subugoe.pages.gwdg.de/emo/text-api/) and [DTS](https://dtsapi.org) to display texts, annotations and images (see [Supported APIs](#supported-apis)).
 
 ## Demo
 
@@ -14,6 +14,7 @@ and also view our production examples.
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
 - [Features](#features)
+- [Supported APIs](#supported-apis)
 - [Getting Started](#getting-started)
   - [Get the Viewer](#get-the-viewer)
     - [Installation](#installation)
@@ -54,7 +55,11 @@ and also view our production examples.
     - [Unit Tests](#unit-tests)
   - [Linting](#linting)
   - [Generate TextAPI support table](#generate-textapi-support-table)
-- [TextAPI Support](#textapi-support)
+- [API Support](#api-support)
+  - [TextAPI](#textapi)
+  - [Annotation API](#annotation-api)
+  - [IIIF Image API](#iiif-image-api)
+  - [DTS](#dts)
 - [Contributing](#contributing)
 - [Versioning](#versioning)
 - [Authors](#authors)
@@ -64,18 +69,32 @@ and also view our production examples.
 
 ## Features
 
-- **Multi-Panel Viewer** — Open and compare multiple texts side-by-side in resizable panels
-- **Text Viewing** — Render transcriptions, editions, and translations with content type switching
-- **Image Viewing** — Deep-zoom image viewer with IIIF support via OpenSeadragon
-- **Annotations** — Interactive annotations view with highlighting, filtering, and aligned/list display modes
-- **Synoptical Comparison** — Sync and align corresponding text passages across panels for witness comparison
-- **Library & Navigation** — Global collection tree for browsing and opening items, manifests, and collections
-- **Sharing & Bookmarking** — Save and share the current view state via a URL-encoded link
-- **Internationalization** — Built-in English and German with customizable translations per collection
-- **Theming** — Light, dark, and system themes with custom primary color
-- **Highly Configurable** — Tailor panels, views, annotations, and UI visibility through a JSON config
+- **Multi-Panel Viewer**: Open and compare multiple texts side-by-side in resizable panels
+- **Text Viewing**: Render transcriptions, editions, and translations with content type switching
+- **Image Viewing**: Deep-zoom image viewer with IIIF support via OpenSeadragon
+- **Annotations**: Interactive annotations view with highlighting, filtering, and aligned/list display modes
+- **Synoptical Comparison**: Sync and align corresponding text passages across panels for witness comparison
+- **Library & Navigation**: Global collection tree for browsing and opening items, manifests, and collections
+- **Sharing & Bookmarking**: Save and share the current view state via a URL-encoded link
+- **Internationalization**: Built-in English and German with customizable translations per collection
+- **Theming**: Light, dark, and system themes with custom primary color
+- **Highly Configurable**: Tailor panels, views, annotations, and UI visibility through a JSON config
 
 For a full list of options, see [Configuration](#configuration).
+
+## Supported APIs
+
+TIDO loads all data from web APIs at runtime. It recognizes the API of a response on its own, so TextAPI and DTS
+sources can be mixed in one instance.
+
+| API | Version | Used for | Required |
+|---|---|---|---|
+| [TextAPI](https://subugoe.pages.gwdg.de/emo/text-api/) | 2.0.0 | Collections, manifests, items, texts, image references | Yes, or DTS |
+| [Annotation API](https://editions.sub.uni-goettingen.de/annotationapi-specs/0.1.0/schema.json) | 0.1.0 | Annotations and variants of a TextAPI item | No |
+| [IIIF Image API](https://iiif.io/api/image/3.0/) | 2.x, 3.0 | Deep-zoom images | No |
+| [DTS](https://dtsapi.org) | 1.0 | Collections and documents (basic support) | Yes, or TextAPI |
+
+Details for each API are in [API Support](#api-support).
 
 ## Getting Started
 
@@ -378,7 +397,7 @@ Defines an array of panel objects. The panels will appear in the same order.
 
 - **Type:** String
 
-TextAPI collection URL.
+TextAPI collection URL or DTS collection endpoint URL (see [DTS](#dts)).
 
 ---
 
@@ -394,7 +413,7 @@ Overrides the global `hideEmptyViews` config for this specific panel.
 
 - **Type:** String
 
-TextAPI item URL. If not specified, the first item of the collection will be used.
+TextAPI item URL. If not specified, the first item of the collection will be used. For DTS sources this key is usually left out (see [DTS](#dts)).
 
 ---
 
@@ -402,7 +421,7 @@ TextAPI item URL. If not specified, the first item of the collection will be use
 
 - **Type:** String
 
-TextAPI manifest URL. If not specified, the first manifest of the collection will be used.
+TextAPI manifest URL or the collection endpoint URL of a DTS resource. If not specified, the first manifest of the collection will be used.
 
 ---
 
@@ -529,7 +548,7 @@ Controls whether this view is visible in the panel. When false, the view will be
 - **Type:** String[]
 - **Default:** `[]`
 
-Specifies a list of TextAPI collection URLs that appear in the global tree on the left. Users navigate and open new panels from those collections.
+Specifies a list of TextAPI collection URLs, DTS entry point URLs or DTS collection endpoint URLs that appear in the global tree on the left. Users navigate and open new panels from those collections.
 
 ---
 
@@ -610,7 +629,7 @@ Primary color of UI elements. Used on buttons and other interactive elements. Th
 - **Type:** String: `"light"` | `"dark"` | `"system"`
 - **Default:** `"system"`
 
-Initial color scheme of the UI. `"system"` follows the `prefers-color-scheme` media query. Applies only when the user has not explicitly chosen a theme via the theme toggle — a persisted choice always takes precedence.
+Initial color scheme of the UI. `"system"` follows the `prefers-color-scheme` media query. Applies only when the user has not explicitly chosen a theme via the theme toggle. A persisted choice always takes precedence.
 
 ---
 
@@ -1034,7 +1053,7 @@ This object opens one panel loading `https://example.com/my-item-1`. Since TIDO 
 information from a manifest and collection, those URLs are provided via the nested `partOf` targets. This hierarchy is compliant
 with the `PanelConfig` object from the [configuration](#the-keys-in-detail).
 
-The `Item` and `Manifest` targets are optional — TIDO will load the first elements from the respective sequences if omitted.
+The `Item` and `Manifest` targets are optional: TIDO will load the first elements from the respective sequences if omitted.
 The `Collection` target is required so TIDO can resolve the correct panel context.
 
 ### Encoding/Decoding
@@ -1265,9 +1284,55 @@ If you need to recreate that file and rerender `/SUPPORT.md`, here is an explana
 - Edit the statuses manually: 0 = not supported, 1 = supported, 2 = partially supported, 3 = unused
 - Run `node ./.validation/create-support-matrix.js` again to generate new `/SUPPORT.md`
 
-## TextAPI Support
-Please view this document to see an overview of supported TextAPI features: [State of TextAPI support](SUPPORT.md)
+## API Support
 
+All requests go directly from the browser to the API. Start URLs are set in the [configuration](#configuration) with
+`rootCollections` and `panels`. TIDO follows the links in the responses from there.
+
+### TextAPI
+
+The [TextAPI](https://subugoe.pages.gwdg.de/emo/text-api/) is the primary data source and covers all features of TIDO.
+
+- A **collection** groups manifests or further collections and appears as a node in the global tree.
+- A **manifest** is one text witness or work, e.g. a manuscript or a print, with its metadata.
+- An **item** is one unit of a manifest, e.g. a page, with its text contents, an image and its annotations.
+
+Text contents can be `text/html`, `text/plain`, `text/xml` or `application/xhtml+xml`. They are sanitized before
+display (see [Text Sanitization](#text-sanitization)). Which TextAPI keys TIDO evaluates is listed in
+[State of TextAPI support](SUPPORT.md).
+
+### Annotation API
+
+Annotations come from an [Annotation API](https://editions.sub.uni-goettingen.de/annotationapi-specs/0.1.0/schema.json)
+endpoint, based on the [W3C Web Annotation Data Model](https://www.w3.org/TR/annotation-model/). TIDO finds it via
+the `annotationCollection` URL of a TextAPI item. Display and filtering are configured in [Annotations](#annotations).
+
+### IIIF Image API
+
+An item image is either a plain image file (PNG, JPEG) or a [IIIF Image API](https://iiif.io/api/image/3.0/) service.
+For IIIF, the image URL points to the `info.json` and the image carries `"x-type": "iiif"`, which enables tiled deep zoom.
+
+### DTS
+
+TIDO has basic support for [Distributed Text Services (DTS) 1.0](https://dtsapi.org). Use a DTS entry point or
+collection endpoint URL wherever the config takes a TextAPI collection URL:
+
+```json
+{
+  "rootCollections": ["https://dots.chartes.psl.eu/demo/api/dts/"],
+  "panels": [
+    {
+      "collection": "https://dots.chartes.psl.eu/demo/api/dts/collection?id=ENCPOS_c2",
+      "manifest": "https://dots.chartes.psl.eu/demo/api/dts/collection?id=ENCPOS_1849_c2"
+    }
+  ]
+}
+```
+
+DTS collections appear in the global tree, and each resource opens as one complete document in the text view.
+In `panels`, `manifest` takes the collection endpoint URL of a resource. TEI documents are shown as plain text
+paragraphs. The Navigation endpoint (passages by `ref`), inline TEI styling, annotations and images are not
+supported. Try it locally with `npm run dev dts`.
 
 ## Contributing
 
