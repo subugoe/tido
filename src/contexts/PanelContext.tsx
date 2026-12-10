@@ -275,7 +275,6 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
       if (config.highlightedAnnotation) {
         const shownTexts = visibleTextSources({ panelViews: resultPanelViews, item })
           .map(({ viewKey, contentUrl }) => ({ viewKey, contentUrl }))
-        const higlightedMap = createHighlightedMap(config.highlightedAnnotation, shownTexts)
         setHighlightedMap(createHighlightedMap(config.highlightedAnnotation, shownTexts))
       }
 
