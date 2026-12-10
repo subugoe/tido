@@ -91,7 +91,7 @@ async function extractPanelConfig(target: TidoContentStateTarget): Promise<Bookm
         if (fetched && isBookmarkingAnnotation(fetched)) result.highlightedAnnotation = fetched
         else result.selectedAnnotationId = annotation
       } else if (annotation && typeof annotation === 'object') {
-        // temporary: TODO: we might not need this, since the behind the id would be the annotation object
+        // an annotation given whole is highlighted - the share link gives the highlighted annotation this way
         result.highlightedAnnotation = annotation
       }
 
@@ -229,10 +229,15 @@ function getHighlightedSelectors(map: HighlightedMap | null, viewKey: number, co
 
 function createContentState(panelStates: PanelState[]): TidoContentState {
 
-  const target: TidoContentStateTarget[] = panelStates.map(({ selectedAnnotation, item, manifest, collectionId, panelViews }) => {
+  const target: TidoContentStateTarget[] = panelStates.map(({ selectedAnnotation, highlightedAnnotation, item, manifest, collectionId, panelViews }) => {
     const state: TidoContentStatePanelState = {}
 
-    if (selectedAnnotation) {
+    // A highlighted annotation is given whole - its id need not be fetchable - so the link opens its highlight
+    // again. It goes before the selected annotation: the state holds one annotation, and opening the highlight
+    // selects the annotation it targets in its body anyway (see PanelContext).
+    if (highlightedAnnotation) {
+      state.annotation = highlightedAnnotation
+    } else if (selectedAnnotation?.annotation) {
       state.annotation = selectedAnnotation.annotation.id
     }
 

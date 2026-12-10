@@ -383,6 +383,11 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
     init(panelState.config)
   }, [panelState.config, panelId])
 
+  // the panel state holds the highlighted annotation for the share link (see createContentState)
+  useEffect(() => {
+    updatePanel({ highlightedAnnotation: highlightedMap?.annotation ?? null })
+  }, [highlightedMap?.annotation])
+
 
   function updatePanel(data: Partial<PanelState>) {
     usePanelStore.getState().updatePanel(panelId, data)

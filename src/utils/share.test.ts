@@ -80,6 +80,30 @@ describe('getShareUrl', () => {
     ])
   })
 
+  it('gives the highlighted annotation whole, before the selected annotation', async () => {
+    const highlighted = {
+      id: 'https://example.org/bookmark-1',
+      type: 'Annotation',
+      target: [{ source: { id: 'https://example.org/text.html' }, purpose: 'bookmarking', selector: { type: 'CssSelector', value: '#w1' } }]
+    }
+    setPanels([panel({
+      highlightedAnnotation: highlighted,
+      selectedAnnotation: { annotation: { id: 'https://example.org/annotation-7' }, origin: 'bookmarking' }
+    })])
+
+    const state = await stateOf(await getShareUrl())
+
+    expect(state.target[0].state?.annotation).toEqual(highlighted)
+  })
+
+  it('leaves out a highlight that was removed', async () => {
+    setPanels([panel({ highlightedAnnotation: null })])
+
+    const state = await stateOf(await getShareUrl())
+
+    expect(state.target[0].state?.annotation).toBeUndefined()
+  })
+
   it('uses the base url instead of the current location when given', async () => {
     setPanels([panel()])
 
