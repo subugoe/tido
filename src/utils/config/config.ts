@@ -523,7 +523,7 @@ export async function mergeAndValidateConfig(
           let manifestIndex: number | null = null
           let itemIndex: number | null = null
 
-          const { collection, manifest, item, selectedAnnotationId, views: bookmarkedViews } = extractPanelConfig(target)
+          const { collection, manifest, item, selectedAnnotationId, highlightedAnnotation, views: bookmarkedViews, annotationViews } = await extractPanelConfig(target)
 
           if (!collection) return null
 
@@ -547,11 +547,15 @@ export async function mergeAndValidateConfig(
             console.error(`Bookmarking Error: the provided item (${item}) could not be found in manifest (${manifest})`)
           }
 
-          // The bookmark overrides the views of the panel config, local first - else the global panelViews. The
-          // widths and the rules of the panel are not part of the bookmark, so they come from the panel config.
+          // The widths and the rules of the panel are not part of the bookmark, so they come from the panel config.
           const { views: panelViewsConfig, viewsWidthRatio, showViewportWidth, hideEmptyViews } = panels.result?.[i] ?? {}
           const configuredViews = panelViewsConfig?.length > 0 ? panelViewsConfig : panelViews.result
-          const resultViews = bookmarkedViews.length > 0 ? applyViewOverrides(configuredViews, bookmarkedViews) : panelViewsConfig
+          // The views of the bookmark: those of the highlighted annotation, which have priority - as long as its item is
+          // in the manifest - else state.views applied to the configured views, local first - else the global
+          // panelViews. Without either, the panel shows the views of its config.
+          let resultViews = panelViewsConfig
+          if (itemIndex > -1 && annotationViews.length > 0) resultViews = annotationViews
+          else if (bookmarkedViews.length > 0) resultViews = applyViewOverrides(configuredViews, bookmarkedViews)
 
           return {
             collection,
@@ -561,6 +565,7 @@ export async function mergeAndValidateConfig(
             ...(itemIndex > -1 && { item }),
             ...(manifestIndex > -1 && { manifest }),
             ...(selectedAnnotationId && { selectedAnnotationId }),
+            ...(highlightedAnnotation && { highlightedAnnotation }),
             ...(resultViews && { views: resultViews })
           }
         }))

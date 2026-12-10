@@ -1,10 +1,11 @@
-import { FC, useId, useMemo, useState } from 'react'
+import { FC, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import GenericTextRenderer from '@/components/panel/renderers/text/GenericTextRenderer.tsx'
 import VariantContent from '@/components/panel/views/annotations/VariantContent.tsx'
 import { getAnnotationType, getTextualBody } from '@/utils/annotation-data.ts'
 import { cn } from '@/lib/utils.ts'
 import { getAnnotationLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
+import { useHighlightedTargetsInAnnotation } from '@/components/panel/views/annotations/useHighlightedTargetsInAnnotation.ts'
 
 // From this many characters on a body is cut after six lines and can be shown in full on demand.
 const LONG_BODY_LENGTH = 320
@@ -18,9 +19,14 @@ const AnnotationBody: FC<{ annotation: Annotation, showWitnesses?: boolean }> = 
   const isLong = useMemo(() => getAnnotationLabel(annotation).length >= LONG_BODY_LENGTH, [annotation])
   const isVariant = getAnnotationType(annotation) === 'Variant'
   const clamped = isLong && !full
+  const bodyRef = useRef<HTMLDivElement>(null)
+
+  // the targets of the highlighted annotation of a bookmarked state in the body
+  useHighlightedTargetsInAnnotation(bodyRef, annotation.id)
 
   return <div>
     <div
+      ref={bodyRef}
       id={id}
       data-cy="annotation-body"
       // six lines of text-sm - the body is markup of any shape, so its height is cut, not its lines

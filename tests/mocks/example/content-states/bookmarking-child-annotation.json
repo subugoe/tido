@@ -1,0 +1,38 @@
+{
+  "type": "Annotation",
+  "motivation": [
+    "contentState"
+  ],
+  "target": [
+    {
+      "id": "http://localhost:8181/example/items/book1-page1.json",
+      "type": "Item",
+      "state": {
+        "views": [
+          {
+            "view": "image",
+            "visible": true
+          },
+          {
+            "view": "text",
+            "visible": true,
+            "activeContentType": "diplomatic"
+          },
+          {
+            "view": "annotations",
+            "visible": true
+          }
+        ],
+        "annotation": "http://localhost:8181/example/book1/page1/rev1/annotation-L2-1"
+      },
+      "partOf": {
+        "id": "http://localhost:8181/example/manifests/book1.json",
+        "type": "Manifest",
+        "partOf": {
+          "id": "http://localhost:8181/example/collections/example.json",
+          "type": "Collection"
+        }
+      }
+    }
+  ]
+}

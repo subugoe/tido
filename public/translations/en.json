@@ -110,6 +110,8 @@
     "loading_panel_data": "Loading Panel data",
     "text_loading_failed": "Text loading failed",
     "dismiss": "Dismiss",
+    "highlighted_targets": "Highlighted targets from the bookmark",
+    "remove_temporary_highlight": "Remove temporary highlight",
     "text_not_displayed_correctly": "The text is probably not displayed correctly because it contained unallowed HTML elements.",
     "annotation_matching_error": "The data that matches the annotations with the text parts contains errors, therefore the respective annotated text parts can not be shown.",
     "annotation_styling_error": "The annotated text parts are not highlighted correctly, since there were errors in the data.",

@@ -1,0 +1,66 @@
+{
+  "type": "Annotation",
+  "motivation": [
+    "contentState"
+  ],
+  "target": [
+    {
+      "id": "http://localhost:8181/example/items/book2-page3.json",
+      "type": "Item",
+      "state": {
+        "annotation": {
+          "id": "http://localhost:8181/example/book2/page3/bookmarked-annotation-6",
+          "type": "Annotation",
+          "body": {
+            "type": "TextualBody",
+            "value": "On another item than the configured one (page 3): the Spouter-Inn in the normalized and the diplomatic text - neither is shown by the panel views.",
+            "format": "text/plain"
+          },
+          "target": [
+            {
+              "source": {
+                "id": "http://localhost:8181/example/html/book2-page3_normalized.html",
+                "item": "http://localhost:8181/example/items/book2-page3.json"
+              },
+              "selector": {
+                "type": "CssSelector",
+                "value": "#spouter-inn"
+              },
+              "format": "text/html"
+            },
+            {
+              "source": {
+                "id": "http://localhost:8181/example/html/book2-page3_normalized.html",
+                "item": "http://localhost:8181/example/items/book2-page3.json"
+              },
+              "selector": {
+                "type": "CssSelector",
+                "value": "#norm-besmoked"
+              },
+              "format": "text/html"
+            },
+            {
+              "source": {
+                "id": "http://localhost:8181/example/html/book2-page3_diplomatic.html",
+                "item": "http://localhost:8181/example/items/book2-page3.json"
+              },
+              "selector": {
+                "type": "CssSelector",
+                "value": "#oil-painting"
+              },
+              "format": "text/html"
+            }
+          ]
+        }
+      },
+      "partOf": {
+        "id": "http://localhost:8181/example/manifests/book2.json",
+        "type": "Manifest",
+        "partOf": {
+          "id": "http://localhost:8181/example/collections/example.json",
+          "type": "Collection"
+        }
+      }
+    }
+  ]
+}

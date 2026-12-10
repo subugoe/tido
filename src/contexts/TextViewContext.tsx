@@ -5,8 +5,11 @@ import { usePanel } from '@/contexts/PanelContext.tsx'
 import { useErrorBoundary } from 'react-error-boundary'
 import { logError } from '@/utils/custom-error.ts'
 import { chooseContentType, textSources } from '@/utils/panel-views.ts'
+import { useHighlightedTargetsInText } from '@/components/panel/views/text/useHighlightedTargetsInText.ts'
 
 type State = {
+  // the key of the view in the panel
+  viewKey: number
   // translation keys of the problems found for this text, each one listed once
   textWarnings: string[]
   addTextWarning: (key: string) => void
@@ -28,6 +31,8 @@ type State = {
   loadingText: boolean
   setLoadingText: (value: boolean) => void
   visible: boolean
+  // the element holding the rendered text - set by the renderer once the text is in the document
+  setRenderedText: (text: Element) => void
 }
 
 const TextViewContext = createContext<State>(null)
@@ -41,7 +46,14 @@ export const TextViewProvider = ({
   visible: boolean
   children: ReactNode
 }) => {
-  const { panelState, loading: loadingPanel, usePanelTranslation, updatePanel, annotationsError } = usePanel()
+  const {
+    panelState,
+    loading: loadingPanel,
+    usePanelTranslation,
+    updatePanel,
+    annotationsError,
+    hideHighlight
+  } = usePanel()
   const view = panelState.panelViews.find(v => v.key === viewKey)
   const { activeContentType, label } = view ?? {}
   const showContentTypesToggle = view?.showContentTypesToggle ?? true
@@ -78,6 +90,9 @@ export const TextViewProvider = ({
   contentRef.current = content
   const { url: activeContentUrl, text } = content
   const [loadingText, setLoadingText] = useState(false)
+  const [renderedText, setRenderedText] = useState<Element | null>(null)
+  // the targets of the highlighted annotation of a bookmarked state in the text
+  useHighlightedTargetsInText({ viewKey, contentUrl: activeContentUrl, renderedText, loading: loadingText })
 
   // The content url of the active item for the active content type. Depending on this value (instead
   // of only on the panel loading state) makes the text reload whenever the item actually changes -
@@ -149,11 +164,14 @@ export const TextViewProvider = ({
 
   // A choice of the user: it becomes the preferred content type of the view, kept on every following item
   function setActiveContentType(type: string) {
+    // the text switched away from no longer shows the highlight - the new text shows its own once it is rendered
+    if (type !== activeContentType && activeContentUrl) hideHighlight([{ viewKey, contentUrl: activeContentUrl }])
     updatePanel({ panelViews: chooseContentType(panelState.panelViews, viewKey, type) })
   }
 
   return (
     <TextViewContext.Provider value={{
+      viewKey,
       textWarnings,
       addTextWarning,
       removeTextWarning,
@@ -169,7 +187,8 @@ export const TextViewProvider = ({
       text,
       loadingText,
       setLoadingText,
-      visible
+      visible,
+      setRenderedText
     }}>
       {children}
     </TextViewContext.Provider>

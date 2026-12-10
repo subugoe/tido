@@ -15,7 +15,8 @@ import {
   SYNC_HIGHLIGHT_STYLE,
   SYNC_TARGET_HOVER_STYLE,
   SYNC_ANNOTATION_ID_ATTRIBUTE,
-  ACTIVE_TARGET_STYLE
+  ACTIVE_TARGET_STYLE,
+  BOOKMARKED_TARGET_STYLE
 } from './constants'
 import { AnnotationsConfig, FilterNodeWithSelection, FilterType, PanelViewState } from '@/types'
 import { getAnnotationType } from '@/utils/annotation-data.ts'
@@ -96,6 +97,27 @@ function addActiveTargetStyle(target: Element) {
 
 function removeActiveTargetStyle(target: Element) {
   target.classList.remove(...ACTIVE_TARGET_STYLE)
+}
+
+function addBookmarkedTargetStyle(target: Element) {
+  target.classList.add(...BOOKMARKED_TARGET_STYLE)
+}
+
+function removeBookmarkedTargetStyle(target: Element) {
+  target.classList.remove(...BOOKMARKED_TARGET_STYLE)
+}
+
+// The elements of the selectors in the text or annotation body - scoped to it like in matchAnnotations, so the
+// selectors find the same elements. An invalid selector finds none and is handed to onInvalid.
+function findBookmarkedTargets(root: Element, selectors: string[], onInvalid: (selector: string) => void): HTMLElement[] {
+  return selectors.flatMap((selector) => {
+    try {
+      return Array.from(root.querySelectorAll(`:scope ${selector}`)) as HTMLElement[]
+    } catch {
+      onInvalid(selector)
+      return []
+    }
+  })
 }
 
 function removeSelectedStyle(target: Element) {
@@ -424,6 +446,9 @@ export {
   addSyncAnnotationId,
   addActiveTargetStyle,
   removeActiveTargetStyle,
+  addBookmarkedTargetStyle,
+  removeBookmarkedTargetStyle,
+  findBookmarkedTargets,
   getDiscoveredAnnotationTypes,
   getVisibleAnnotationTypes
 }

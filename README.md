@@ -1006,7 +1006,7 @@ Optional state attached to the outermost (Item) target:
 | Key        | Type                       | Required | Description                                                                              |
 |------------|----------------------------|----------|------------------------------------------------------------------------------------------|
 | views      | `Partial<PanelView>[]`     | No       | Array describing the kind, visibility and active content type of each view in the panel, in the order of the panel views. |
-| annotation | `string`                   | No       | ID of an annotation to select when the panel loads.                                      |
+| annotation | `string \| Annotation`     | No       | Either the ID of an annotation of the item to select when the panel loads, or a whole annotation whose targets are highlighted - see [Highlighting an annotation](#highlighting-an-annotation). |
 
 #### PanelView (partial)
 
@@ -1055,6 +1055,49 @@ with the `PanelConfig` object from the [configuration](#the-keys-in-detail).
 
 The `Item` and `Manifest` targets are optional: TIDO will load the first elements from the respective sequences if omitted.
 The `Collection` target is required so TIDO can resolve the correct panel context.
+
+#### Highlighting an annotation
+
+Instead of an ID, `state.annotation` can hold a whole [W3C Web Annotation](https://www.w3.org/TR/annotation-model/) object.
+It does not have to be one of the annotations of the item: TIDO highlights its targets temporarily in the texts of the panel,
+and selects nothing.
+
+```
+state: {
+  annotation: {
+    id: 'https://example.com/my-annotation',
+    type: 'Annotation',
+    body: { type: 'TextualBody', value: 'Images of water and the sea', format: 'text/plain' },
+    target: [
+      {
+        source: 'https://example.com/my-item-1/transcription.html',
+        selector: { type: 'CssSelector', value: '#narcissus' },
+        format: 'text/html'
+      },
+      {
+        source: { id: 'https://example.com/my-item-1/diplomatic.html' },
+        selector: { type: 'CssSelector', value: '#para14' },
+        format: 'text/html'
+      }
+    ]
+  }
+}
+```
+
+The targets are read like those of any annotation in TIDO: `target` can be a single target or an array, `source` a URL or
+an object with an `id`, and the targeted element is given by a `CssSelector`. A target without a source or a CSS selector is
+left out.
+
+- The annotation has priority over the panel views of the configuration and of `state.views`: the panel shows a text view for
+  each text the annotation targets, in the order of its targets, followed by the annotations view. The contents of a target are
+  retrieved from its item: the one given by its source (`source.item`), else the item of the bookmark. Its text view offers the
+  content types of that item and shows the one of the content whose `id` is the source of the target - any target with a source
+  counts here, with or without a selector. When no target is a text of its item,
+  the panel views stay as they are.
+- Each of these texts highlights its targets and scrolls the upper most one into the middle of the view. The header of the
+  text view shows how many elements are highlighted, and a button that removes the highlight.
+- The highlight is removed from a text, and does not come back, when the user removes it, switches the content type of the
+  view or switches the view off. Navigating to another item removes it from the panel.
 
 ### Encoding/Decoding
 We provide the `encodeState` and `decodeState` functions as export in our npm package. You can use them like this:

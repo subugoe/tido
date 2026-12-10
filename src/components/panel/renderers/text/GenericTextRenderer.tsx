@@ -7,7 +7,8 @@ import AnnotationsLayerError from '@/components/panel/renderers/text/Annotations
 
 interface Props {
   htmlString?: string
-  onReady?: () => void
+  // called once the text is in the document, with the element holding it
+  onReady?: (text: Element) => void
   onUpdateMatchedAnnotationsMap?: (source: string, map: MatchedAnnotationsMap) => void
   source: string
   sourceType: 'text' | 'annotation'
@@ -51,7 +52,7 @@ const GenericTextRenderer: FC<Props> = memo(({
 
     textWrapperRef.current.replaceChildren(parsedDom)
     setAttachedDom(parsedDom)
-    if (onReady) onReady()
+    if (onReady) onReady(parsedDom)
   }, [source])
 
   return <div
