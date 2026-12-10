@@ -30,20 +30,24 @@ const TextViewContent: FC = () => {
     setLoadingText(false)
   }
 
+  // The header stays while the text loads, like in the image and annotations views: the view keeps its
+  // label and toolbar (e.g. the content type just chosen) and does not jump once the text is there.
   return <>
     <TextViewHeader />
-    { missingContentTypes.length > 0 && <MissingContentTypes /> }
-    {/* the text scrolls below the header */}
-    <div data-text-container ref={scrollContainer} hidden={missingContentTypes.length > 0} tabIndex={-1}
-      className="flex-1 min-h-0 w-full overflow-auto [overflow-anchor:none] px-3 focus:outline-none">
-      <TextRenderer onReady={onReady} />
+    <div className="relative flex flex-col flex-1 min-h-0 w-full">
+      { missingContentTypes.length > 0 && <MissingContentTypes /> }
+      {/* the text scrolls below the header */}
+      <div data-text-container ref={scrollContainer} hidden={missingContentTypes.length > 0} tabIndex={-1}
+        className="flex-1 min-h-0 w-full overflow-auto [overflow-anchor:none] px-3 focus:outline-none">
+        <TextRenderer onReady={onReady} />
+      </div>
+      <div data-text-warning className="absolute w-full bottom-0 z-10 flex flex-col items-center justify-center">
+        <TextViewWarning />
+      </div>
+      { loadingText && <div data-cy="text-loading" className="absolute z-10 bg-background left-0 top-0 w-full h-full">
+        <Loading />
+      </div> }
     </div>
-    <div data-text-warning className="absolute w-full bottom-0 z-10 flex flex-col items-center justify-center">
-      <TextViewWarning />
-    </div>
-    { loadingText && <div className="absolute z-10 bg-background left-0 top-0 w-full h-full">
-      <Loading />
-    </div> }
   </>
 }
 

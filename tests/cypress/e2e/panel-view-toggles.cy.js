@@ -132,13 +132,17 @@ describe('View toggles', () => {
     const count = '[data-cy="annotations-header"] [data-cy="annotations-count"]'
 
     cy.get('[data-cy="annotations-header"]').should('contain.text', 'Commentary')
-    cy.get(selectors.annotation).its('length').then((both) => {
-      cy.get(count).should('have.text', String(both))
+    // The count is shown once the annotations of all texts are known (a skeleton stands in before), the cards
+    // may still be rendered after it - so the list is checked against the count, not the other way round.
+    const countValue = () => cy.get(count).invoke('text').then(Number)
+    countValue().then((both) => {
+      expect(both).to.be.greaterThan(0)
+      cy.get(selectors.annotation).should('have.length', both)
 
       // hiding a text drops its annotations from the list and the count
       cy.get(selectors.viewToggle).eq(1).click()
-      cy.get(selectors.annotation).its('length').should('be.lessThan', both).then((transcriptionOnly) => {
-        cy.get(count).should('have.text', String(transcriptionOnly))
+      countValue().should('be.lessThan', both).then((transcriptionOnly) => {
+        cy.get(selectors.annotation).should('have.length', transcriptionOnly)
       })
     })
   })

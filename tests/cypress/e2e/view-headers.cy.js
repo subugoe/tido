@@ -107,6 +107,56 @@ describe('View headers', () => {
     cy.get(selectors.textHeader).find(selectors.textLabel).should('have.text', 'Text')
   })
 
+  it('Keeps the headers of all views while their content loads', () => {
+    visit([
+      `panelViews[]=${view({ view: 'image', label: 'Image' })}`,
+      `panelViews[]=${view({ view: 'text', label: 'Text', activeContentType: 'transcription' })}`,
+      `panelViews[]=${view({ view: 'annotations', visible: true })}`,
+    ])
+    cy.get(selectors.annotationsHeader).should('exist')
+
+    // hold back the text and the annotations of the next page, so their loaders stay up
+    cy.intercept('GET', '**/html/book1-page2*', (req) => {
+      req.on('response', (res) => res.setDelay(1500))
+    })
+    cy.intercept('GET', '**/annotations/**/book1-page2.json', (req) => {
+      req.on('response', (res) => res.setDelay(1500))
+    })
+    cy.get(selectors.nextItemButton).click()
+
+    // each loader covers the content of its view only, the header above it stays
+    const expectBelow = (header, loading) => cy.get(header).should('be.visible').then(($header) => {
+      cy.get(loading).should(($loading) => {
+        expect(rect($loading).top).to.be.closeTo(rect($header).bottom, 1)
+      })
+    })
+    expectBelow(selectors.textHeader, '[data-cy="text-loading"]')
+    expectBelow(selectors.annotationsHeader, selectors.annotationsLoading)
+    cy.get(selectors.itemLabel).contains('Page 2')
+  })
+
+  it('Shows a skeleton instead of the number of annotations until those of the next item are known', () => {
+    const count = `${selectors.annotationsHeader} [data-cy="annotations-count"]`
+    const countLoading = `${selectors.annotationsHeader} [data-cy="annotations-count-loading"]`
+    visit([
+      `panelViews[]=${view({ view: 'text', label: 'Text', activeContentType: 'transcription' })}`,
+      `panelViews[]=${view({ view: 'annotations', visible: true })}`,
+    ])
+    cy.get(count).invoke('text').should('match', /^\d+$/)
+
+    cy.intercept('GET', '**/annotations/**/book1-page2.json', (req) => {
+      req.on('response', (res) => res.setDelay(1500))
+    })
+    cy.get(selectors.nextItemButton).click()
+
+    // the old count does not stand while the new item loads
+    cy.get(countLoading).should('be.visible')
+    cy.get(count).should('not.exist')
+
+    cy.get(countLoading).should('not.exist')
+    cy.get(count).invoke('text').should('match', /^\d+$/)
+  })
+
   it('Names the content type of a text view by default', () => {
     visit([
       `panelViews[]=${view({ view: 'text', label: 'Text', activeContentType: 'transcription' })}`,

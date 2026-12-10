@@ -23,7 +23,7 @@ import {
   getSource,
   isFiltered
 } from '@/utils/annotations.ts'
-import { isCrossRefAnnotation, matchAnnotations } from '@/utils/annotation-matching.ts'
+import { isCrossRefAnnotation, matchAnnotations, showNewlyDiscoveredTypes } from '@/utils/annotation-matching.ts'
 import { createAnnotationErrorReport, reportAnnotationError } from '@/utils/annotation-errors.ts'
 import { useHoveredAnnotations, useSetHoveredAnnotations } from '@/contexts/TextContext.tsx'
 import { usePanel } from '@/contexts/PanelContext.tsx'
@@ -74,6 +74,8 @@ const TextAnnotationsLayer: FC<Props> = ({
     setSelectedAnnotation,
     updateAnnotationTypesBySource,
     setDynamicAnnotationTypes,
+    dynamicAnnotationTypes,
+    witnesses,
     annotations,
     updateMatchedAnnotationsMap
   } = usePanel()
@@ -167,6 +169,15 @@ const TextAnnotationsLayer: FC<Props> = ({
             .map(type => ({ type, selected: true }))
 
           return added.length > 0 ? [...previous, ...added] : previous
+        })
+
+        // the annotations of those types are shown right away, not only after the next filter pass
+        resultMap = showNewlyDiscoveredTypes(resultMap, discovered, {
+          activeAnnotationTypes,
+          ignoreFilters,
+          knownTypes: dynamicAnnotationTypes,
+          witnesses,
+          tooltipTypes: annotationsConfig?.tooltipTypes,
         })
       }
     } catch (e) {

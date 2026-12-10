@@ -35,11 +35,12 @@ const AnnotationsView: FC = () => {
         <AnnotationsProvider>
           {/* the header spans the list and the column of a chosen child annotation right of it */}
           { showHeader && <AnnotationsViewHeader /> }
-          <div className="flex min-h-0 flex-1">
+          {/* the loading overlay covers the content only - the header stays, like in the text and image views */}
+          <div className="relative flex min-h-0 flex-1">
             <AnnotationsViewContent />
             <ChildAnnotationColumn />
+            <AnnotationsLoadingOverlay />
           </div>
-          <AnnotationsLoadingOverlay />
         </AnnotationsProvider>
       </ErrorBoundary>
     </div>

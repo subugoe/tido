@@ -76,6 +76,42 @@ function matchAnnotations(
   }, {})
 }
 
+// A text is matched against the filters as they stand - but a type it is the first to discover is not among
+// them yet, so its annotations come out filtered out, and only the next filter pass, once the panel has added
+// the type, shows them. The panel adds every type it has not known before as selected (see
+// setDynamicAnnotationTypes), so they are shown right away here - else the list and the count of the
+// annotations would first come without them and grow a moment later.
+// Types the panel already knows keep the state the user gave them; without active filters (null) or with
+// ignoreFilters every annotation is shown anyway, and the map is returned as it is.
+function showNewlyDiscoveredTypes(
+  map: MatchedAnnotationsMap,
+  discoveredTypes: string[],
+  { activeAnnotationTypes, ignoreFilters, knownTypes, witnesses, tooltipTypes = [] }: {
+    activeAnnotationTypes: AnnotationTypesDict | null
+    ignoreFilters: boolean
+    knownTypes: DynamicAnnotationType[]
+    witnesses: Witness[]
+    tooltipTypes?: string[]
+  }
+): MatchedAnnotationsMap {
+  if (!activeAnnotationTypes || ignoreFilters) return map
+
+  const known = new Set(knownTypes.map(entry => entry.type))
+  const newTypes = discoveredTypes.filter(type => !known.has(type))
+  if (newTypes.length === 0) return map
+
+  const types: AnnotationTypesDict = { ...activeAnnotationTypes }
+  newTypes.forEach(type => {
+    types[type] = type === 'Variant' ? witnesses.map(witness => witness.idno) : []
+  })
+
+  return Object.fromEntries(Object.entries(map).map(([id, entry]) => {
+    const type = getAnnotationType(entry.annotation)
+    if (!type || !newTypes.includes(type)) return [id, entry]
+    return [id, { ...entry, filtered: isFiltered(entry.annotation, types, tooltipTypes) }]
+  }))
+}
+
 // The targets of an annotation that point into the given source. A malformed target (e.g. null)
 // points nowhere rather than making the whole annotation fail.
 function getTargetsInSource(annotation: Annotation, source: string): AnnotationTarget[] {
@@ -88,4 +124,4 @@ function isCrossRefAnnotation(annotation: Annotation, annotationsConfig: Annotat
   return getAnnotationType(annotation) === annotationsConfig?.crossRefContentType
 }
 
-export { matchAnnotations, isCrossRefAnnotation }
+export { matchAnnotations, isCrossRefAnnotation, showNewlyDiscoveredTypes }
