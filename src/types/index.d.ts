@@ -119,8 +119,8 @@ declare global {
     config: PanelConfig
     selectedAnnotation?: SelectedAnnotation
     // the annotation of a bookmarked state whose targets the panel highlights - mirrored from the highlighted map of
-    // the panel (PanelContext), null once the highlight is removed or the panel goes to another item. The share link
-    // gives it, so the link opens the highlight again.
+    // the panel (PanelContext), null once the highlight is removed or hidden in any text, or the panel goes to another
+    // item. The share link gives it, so the link opens the highlight again.
     highlightedAnnotation?: Annotation | null
     panelViews: PanelViewState[]
   }

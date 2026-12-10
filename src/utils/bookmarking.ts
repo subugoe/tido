@@ -218,6 +218,19 @@ function createHighlightedMap(annotation: Annotation, shownTexts: ViewText[]): H
   return { annotation, display }
 }
 
+// The highlighted map once the given texts no longer show the highlight - the same map when none of them shows it.
+// When no text shows it any more and it targets no annotation body, the highlight is gone: null, as when it is
+// removed with the "x" of the badge - so the share link gives the selected annotation again instead of it.
+function hideHighlightIn(map: HighlightedMap | null, texts: ViewText[]): HighlightedMap | null {
+  if (!map) return map
+  const shown = texts.map(highlightKey).filter(key => map.display[key])
+  if (shown.length === 0) return map
+  const display = { ...map.display }
+  shown.forEach(key => { display[key] = false })
+  const anyShown = Object.values(display).some(Boolean) || highlightedAnnotationTargets(map.annotation).length > 0
+  return anyShown ? { ...map, display } : null
+}
+
 // The selectors of the targets to highlight in the text of the view - none for a text that is not in the map, with
 // both its view and its content url, or that the highlight was removed from
 function getHighlightedSelectors(map: HighlightedMap | null, viewKey: number, contentUrl: string | null): string[] {
@@ -280,6 +293,7 @@ export {
   getHighlightedAnnotationIds,
   getHighlightedContentUrls,
   getHighlightedSelectors,
+  hideHighlightIn,
   highlightedAnnotationTargets,
   highlightedAnnotationViews,
   highlightKey,

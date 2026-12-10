@@ -8,7 +8,7 @@ import { configureViews, hasAnnotations, resolveViews, showAnnotations, visibleT
 import { getAssets } from '@/utils/support-styling.ts'
 import { PanelResizer } from '@/utils/panel-resizer.ts'
 import { FilterNodeWithSelection, HighlightedMap, PanelConfig, SelectedAnnotation, ViewText } from '@/types'
-import { createHighlightedMap, getHighlightedAnnotationIds, highlightKey } from '@/utils/bookmarking.ts'
+import { createHighlightedMap, getHighlightedAnnotationIds, hideHighlightIn } from '@/utils/bookmarking.ts'
 import { useTranslation, UseTranslationResponse } from 'react-i18next'
 import { getCollectionSlug } from '@/utils/tree.ts'
 import { setColors } from '@/utils/witness-colors.ts'
@@ -59,8 +59,9 @@ export interface PanelContextType {
   // An annotation given whole by a bookmarked state, and per content url whether its targets are highlighted
   // there: each text highlights its targets in it and scrolls to them
   highlightedMap: HighlightedMap | null
-  // The texts of the content urls no longer show the highlight - the one way to remove it: the "x" button of a text
-  // view, switching its content type and switching text views off in the panel header
+  // The texts of the content urls no longer show the highlight: switching the content type of a text view and
+  // switching text views off in the panel header. Hiding it in any text also takes the highlighted annotation off
+  // the panel state, so the share link no longer gives it.
   hideHighlight: (texts: ViewText[]) => void
   // Removes the highlight from all texts and annotations of the panel: the "x" of the highlight badge in the footer
   clearHighlight: () => void
@@ -176,17 +177,16 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
   )
 
   const hideHighlight = useCallback((texts: ViewText[]) => {
-    setHighlightedMap(previous => {
-      if (!previous) return previous
-      const shown = texts.map(highlightKey).filter(key => previous.display[key])
-      if (shown.length === 0) return previous
-      const display = { ...previous.display }
-      shown.forEach(key => { display[key] = false })
-      return { ...previous, display }
-    })
-  }, [])
+    // only when one of the texts shows the highlight - else nothing is hidden
+    if (!highlightedMap || hideHighlightIn(highlightedMap, texts) === highlightedMap) return
+    setHighlightedMap(previous => hideHighlightIn(previous, texts))
+    usePanelStore.getState().updatePanel(panelId, { highlightedAnnotation: null })
+  }, [highlightedMap, panelId])
 
-  const clearHighlight = useCallback(() => setHighlightedMap(null), [])
+  const clearHighlight = useCallback(() => {
+    setHighlightedMap(null)
+    usePanelStore.getState().updatePanel(panelId, { highlightedAnnotation: null })
+  }, [panelId])
 
   const reportHighlightedTargetsCount = useCallback((key: string, count: number) => {
     setHighlightedTargetsCounts(previous => {
@@ -219,6 +219,7 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
     setSelectedAnnotation(null)
     // set again once the views of the item are known
     setHighlightedMap(null)
+    updatePanel({ highlightedAnnotation: null })
 
     if (!annotationsConfig.filters) {
       // Clear the per-text discovered types so a new item starts from a clean slate; the visible filter
@@ -276,6 +277,8 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
         const shownTexts = visibleTextSources({ panelViews: resultPanelViews, item })
           .map(({ viewKey, contentUrl }) => ({ viewKey, contentUrl }))
         setHighlightedMap(createHighlightedMap(config.highlightedAnnotation, shownTexts))
+        // the panel state holds the highlighted annotation for the share link (see createContentState)
+        updatePanel({ highlightedAnnotation: config.highlightedAnnotation })
       }
 
       if (!hasAnnotations(resultPanelViews)) {
@@ -382,11 +385,6 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
   useEffect(() => {
     init(panelState.config)
   }, [panelState.config, panelId])
-
-  // the panel state holds the highlighted annotation for the share link (see createContentState)
-  useEffect(() => {
-    updatePanel({ highlightedAnnotation: highlightedMap?.annotation ?? null })
-  }, [highlightedMap?.annotation])
 
 
   function updatePanel(data: Partial<PanelState>) {

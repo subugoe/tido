@@ -5,6 +5,7 @@ import {
   getHighlightedAnnotationIds,
   getHighlightedContentUrls,
   getHighlightedSelectors,
+  hideHighlightIn,
   highlightedAnnotationTargets,
   highlightedAnnotationViews,
   highlightKey,
@@ -153,6 +154,43 @@ describe('createHighlightedMap', () => {
       [highlightKey({ viewKey: 0, contentUrl: TEXT_1 })]: true,
       [highlightKey({ viewKey: 1, contentUrl: TEXT_2 })]: true
     })
+  })
+})
+
+describe('hideHighlightIn', () => {
+  const shown = [{ viewKey: 0, contentUrl: TEXT_1 }, { viewKey: 1, contentUrl: TEXT_2 }]
+
+  it('hides the highlight in the given texts and keeps it in the others', () => {
+    const map = hideHighlightIn(createHighlightedMap(highlighted, shown), [shown[0]])
+
+    expect(map?.display).toEqual({ [highlightKey(shown[0])]: false, [highlightKey(shown[1])]: true })
+  })
+
+  it('keeps the same map when none of the texts shows the highlight', () => {
+    const map = createHighlightedMap(highlighted, shown)
+
+    expect(hideHighlightIn(map, [{ viewKey: 5, contentUrl: TEXT_1 }])).toBe(map)
+    expect(hideHighlightIn(null, shown)).toBeNull()
+  })
+
+  it('is gone once no text shows it and it targets no annotation body', () => {
+    expect(hideHighlightIn(createHighlightedMap(highlighted, shown), shown)).toBeNull()
+  })
+
+  it('stays while it targets the body of an annotation', () => {
+    const withBody = {
+      ...highlighted,
+      target: [
+        ...(highlighted.target as unknown[]),
+        {
+          source: 'https://example.org/annotation-1',
+          format: 'application/ld+json',
+          selector: { type: 'JsonPathSelector', value: '$.body.value', refinedBy: { type: 'CssSelector', value: '#in-body' } }
+        }
+      ]
+    } as unknown as Annotation
+
+    expect(hideHighlightIn(createHighlightedMap(withBody, shown), shown)).not.toBeNull()
   })
 })
 
