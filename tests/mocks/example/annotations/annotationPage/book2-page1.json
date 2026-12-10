@@ -898,8 +898,8 @@
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
-        "value": "Poetic phrase for oceanic regions, typical of Melville's style.",
-        "format": "text/plain",
+        "value": "Poetic phrase for <span id=\"oceanic-regions\">oceanic regions</span>, typical of Melville's style.",
+        "format": "text/html",
         "annotationType": "Stylistic Note"
       },
       "target": [

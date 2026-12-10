@@ -2,7 +2,18 @@ import { FC } from 'react'
 import { AlignCenter, Check, Image, MessageSquareText, type LucideIcon } from 'lucide-react'
 
 import { usePanel } from '@/contexts/PanelContext.tsx'
-import { annotationsShown, hasViewToggles, isAnnotationsView, isContentView, isVisible, paneDomId, paneNames, panelPanes, switchPanes } from '@/utils/panel-views.ts'
+import {
+  annotationsShown,
+  hasViewToggles,
+  isAnnotationsView,
+  isContentView,
+  paneDomId,
+  paneNames,
+  panelPanes,
+  switchPanes,
+  visibleTextSources,
+  isVisible
+} from '@/utils/panel-views.ts'
 import { PanelViewType } from '@/types'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group.tsx'
 import { useAnnotationsCount } from '@/components/panel/views/annotations/useAnnotationsCount.ts'
@@ -18,7 +29,7 @@ const VIEW_ICONS: Record<PanelViewType, LucideIcon> = {
 // One toggle per pane of the panel, in the order they are shown side by side - the annotations among
 // them, so they are switched like any other view and are one click away. Several views can be on at once.
 const ViewToggles: FC = () => {
-  const { panelId, panelState, updatePanel, usePanelTranslation } = usePanel()
+  const { panelId, panelState, updatePanel, usePanelTranslation, hideHighlight } = usePanel()
   const { t } = usePanelTranslation()
   const annotationsCount = useAnnotationsCount()
   const status = useStatusMessage()
@@ -38,6 +49,12 @@ const ViewToggles: FC = () => {
       return
     }
     status.clear()
+
+    // the texts of the text views switched off no longer show the highlight
+    const shownViewKeys = visibleTextSources({ ...panelState, panelViews }).map(source => source.viewKey)
+    hideHighlight(visibleTextSources(panelState)
+      .filter(source => !shownViewKeys.includes(source.viewKey))
+      .map(({ viewKey, contentUrl }) => ({ viewKey, contentUrl })))
 
     updatePanel({
       panelViews,

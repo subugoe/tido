@@ -115,6 +115,8 @@
     "loading_panel_data": "Daten des Panels werden geladen",
     "text_loading_failed": "Text konnte nicht geladen werden",
     "dismiss": "Verwerfen",
+    "highlighted_targets": "Hervorgehobene Stellen aus dem Lesezeichen",
+    "remove_temporary_highlight": "Temporäre Hervorhebung entfernen",
     "text_not_displayed_correctly": "Der Text wird vermutlich nicht korrekt dargestellt, da er unerlaubte HTML-Elemente enthielt.",
     "annotation_matching_error": "Die Daten, die die Annotationen den Textstellen zuordnen, enthalten Fehler, daher können die entsprechenden annotierten Textstellen nicht hervorgehoben werden.",
     "annotation_styling_error": "Die annotierten Textstellen werden nicht korrekt hervorgehoben, da Fehler in den Daten aufgetreten sind.",

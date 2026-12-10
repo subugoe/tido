@@ -13,6 +13,7 @@ import { useConfig } from '@/contexts/ConfigContext.tsx'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import GenericTextRenderer from '@/components/panel/renderers/text/GenericTextRenderer.tsx'
 import { flipMatchedAnnotationsMap } from '@/utils/text.ts'
+import { useHighlightedTargetsInAnnotation } from '@/components/panel/views/annotations/useHighlightedTargetsInAnnotation.ts'
 import { getSource } from '@/utils/annotations.ts'
 import { getAnnotationTargets, getAnnotationType, getTextualBody } from '@/utils/annotation-data.ts'
 
@@ -74,6 +75,9 @@ const Annotation: FC<Props> = React.memo(({ data, top, onToggle, isNested = fals
     })
     setChildAnnotations(children)
   }, [])
+
+  // the targets of the highlighted annotation of a bookmarked state in the body
+  useHighlightedTargetsInAnnotation(annotationBodyRef, data.id)
 
   function onUpdateMatchedMap(_source: string, map: MatchedAnnotationsMap){
     updateMatchedMap(data.id, map)

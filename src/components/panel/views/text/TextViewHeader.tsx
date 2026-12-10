@@ -22,7 +22,9 @@ const TextViewHeader: FC = () => {
   if (!showHeader) return null
 
   return <ViewHeader data-cy="text-view-header">
-    <span className="text-xs font-medium truncate mr-auto" data-cy="text-view-label">{ t(label ?? 'text') }</span>
+    <div className="flex items-center min-w-0 mr-auto">
+      <span className="text-xs font-medium truncate" data-cy="text-view-label">{ t(label ?? 'text') }</span>
+    </div>
     { showContentTypeToggles && <ContentTypesToggle /> }
   </ViewHeader>
 }

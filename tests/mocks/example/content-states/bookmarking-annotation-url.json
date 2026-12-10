@@ -1,0 +1,23 @@
+{
+  "type": "Annotation",
+  "motivation": [
+    "contentState"
+  ],
+  "target": [
+    {
+      "id": "http://localhost:8181/example/items/book2-page1.json",
+      "type": "Item",
+      "state": {
+        "annotation": "http://localhost:8181/example/annotations/bookmarks/bookmark-1.json"
+      },
+      "partOf": {
+        "id": "http://localhost:8181/example/manifests/book2.json",
+        "type": "Manifest",
+        "partOf": {
+          "id": "http://localhost:8181/example/collections/example.json",
+          "type": "Collection"
+        }
+      }
+    }
+  ]
+}

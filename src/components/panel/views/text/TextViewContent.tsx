@@ -9,7 +9,7 @@ import MissingContentTypes from '@/components/panel/views/text/MissingContentTyp
 
 const TextViewContent: FC = () => {
   const { panelState, getScroller } = usePanel()
-  const { activeContentUrl, loadingText, setLoadingText, missingContentTypes } = useTextView()
+  const { activeContentUrl, loadingText, setLoadingText, setRenderedText, missingContentTypes } = useTextView()
   const scrollContainer = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -26,7 +26,8 @@ const TextViewContent: FC = () => {
     scrollContainer.current.scrollTop = 0
   }, [panelState.item])
 
-  function onReady() {
+  function onReady(text: Element) {
+    setRenderedText(text)
     setLoadingText(false)
   }
 

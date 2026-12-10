@@ -4,10 +4,11 @@ import { useDataStore } from '@/store/DataStore.tsx'
 
 import { getAnnotationPage, getFirstItem, getFirstManifest } from '@/utils/api.ts'
 import { isNewManifest } from '@/utils/panel.ts'
-import { configureViews, hasAnnotations, resolveViews, showAnnotations } from '@/utils/panel-views.ts'
+import { configureViews, hasAnnotations, resolveViews, showAnnotations, visibleTextSources } from '@/utils/panel-views.ts'
 import { getAssets } from '@/utils/support-styling.ts'
 import { PanelResizer } from '@/utils/panel-resizer.ts'
-import { FilterNodeWithSelection, PanelConfig, SelectedAnnotation } from '@/types'
+import { FilterNodeWithSelection, HighlightedMap, PanelConfig, SelectedAnnotation, ViewText } from '@/types'
+import { createHighlightedMap, getHighlightedAnnotationIds, hideHighlightIn } from '@/utils/bookmarking.ts'
 import { useTranslation, UseTranslationResponse } from 'react-i18next'
 import { getCollectionSlug } from '@/utils/tree.ts'
 import { setColors } from '@/utils/witness-colors.ts'
@@ -55,6 +56,22 @@ export interface PanelContextType {
   annotations: Annotation[] | null,
   selectedAnnotation: SelectedAnnotation | null,
   setSelectedAnnotation: (value: SelectedAnnotation | null) => void
+  // An annotation given whole by a bookmarked state, and per content url whether its targets are highlighted
+  // there: each text highlights its targets in it and scrolls to them
+  highlightedMap: HighlightedMap | null
+  // The texts of the content urls no longer show the highlight: switching the content type of a text view and
+  // switching text views off in the panel header. Hiding it in any text also takes the highlighted annotation off
+  // the panel state, so the share link no longer gives it.
+  hideHighlight: (texts: ViewText[]) => void
+  // Removes the highlight from all texts and annotations of the panel: the "x" of the highlight badge in the footer
+  clearHighlight: () => void
+  // how many elements the highlight marks in all texts and annotation bodies of the panel - the sum of the counts
+  // they report
+  highlightedTargetsCount: number
+  // A text view or an annotation body reports how many of its elements the highlight marks - 0 once it no longer
+  // shows it. The key tells them apart: highlightKey for a text, the annotation id for a body (see
+  // annotationHighlightKey), so an annotation shown twice is counted once.
+  reportHighlightedTargetsCount: (key: string, count: number) => void
   showTextOptions: boolean,
   setShowTextOptions: (value: boolean) => void,
   usePanelTranslation: () =>  UseTranslationResponse<'common', undefined>
@@ -123,6 +140,9 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
   const [dynamicAnnotationTypes, setDynamicAnnotationTypes] = useState<DynamicAnnotationType[]>([])
   const [showTextOptions, setShowTextOptions] = useState(false)
   const [annotations, setAnnotations] = useState<Annotation[] | null>(null)
+  const [highlightedMap, setHighlightedMap] = useState<HighlightedMap | null>(null)
+  // the highlighted elements per text and annotation body, by their key (see reportHighlightedTargetsCount)
+  const [highlightedTargetsCounts, setHighlightedTargetsCounts] = useState<{[key: string]: number}>({})
   const [witnesses, setWitnesses] = useState<WitnessWithColor[]>([])
   const [selectedWitnesses, setSelectedWitnesses] = useState<WitnessWithColor[]>([])
   const [annotationsMode, setAnnotationsMode] = useState<AnnotationsMode>(annotationsConfig.singleMode ?? annotationsConfig.defaultMode)
@@ -156,6 +176,33 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
     annotationsError
   )
 
+  const hideHighlight = useCallback((texts: ViewText[]) => {
+    // only when one of the texts shows the highlight - else nothing is hidden
+    if (!highlightedMap || hideHighlightIn(highlightedMap, texts) === highlightedMap) return
+    setHighlightedMap(previous => hideHighlightIn(previous, texts))
+    usePanelStore.getState().updatePanel(panelId, { highlightedAnnotation: null })
+  }, [highlightedMap, panelId])
+
+  const clearHighlight = useCallback(() => {
+    setHighlightedMap(null)
+    usePanelStore.getState().updatePanel(panelId, { highlightedAnnotation: null })
+  }, [panelId])
+
+  const reportHighlightedTargetsCount = useCallback((key: string, count: number) => {
+    setHighlightedTargetsCounts(previous => {
+      if ((previous[key] ?? 0) === count) return previous
+      const counts = { ...previous }
+      if (count > 0) counts[key] = count
+      else delete counts[key]
+      return counts
+    })
+  }, [])
+
+  const highlightedTargetsCount = useMemo(
+    () => Object.values(highlightedTargetsCounts).reduce((sum, count) => sum + count, 0),
+    [highlightedTargetsCounts]
+  )
+
   function usePanelTranslation(): UseTranslationResponse<'common', never> {
     const ns = panelState?.collectionId ? getCollectionSlug(panelState.collectionId) : 'common'
     return useTranslation(ns)
@@ -170,6 +217,9 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
     setSyncedTargetsMap({})
     setSyncedTargets([])
     setSelectedAnnotation(null)
+    // set again once the views of the item are known
+    setHighlightedMap(null)
+    updatePanel({ highlightedAnnotation: null })
 
     if (!annotationsConfig.filters) {
       // Clear the per-text discovered types so a new item starts from a clean slate; the visible filter
@@ -220,6 +270,17 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
         panelViews: resultPanelViews,
       })
 
+      // Only the config of a bookmarked state has the highlighted annotation: the texts shown now - each one in its
+      // view - show its highlight when it targets them. Any other config - the next or previous item, another
+      // manifest - leaves the panel without one.
+      if (config.highlightedAnnotation) {
+        const shownTexts = visibleTextSources({ panelViews: resultPanelViews, item })
+          .map(({ viewKey, contentUrl }) => ({ viewKey, contentUrl }))
+        setHighlightedMap(createHighlightedMap(config.highlightedAnnotation, shownTexts))
+        // the panel state holds the highlighted annotation for the share link (see createContentState)
+        updatePanel({ highlightedAnnotation: config.highlightedAnnotation })
+      }
+
       if (!hasAnnotations(resultPanelViews)) {
         // 6. A panel without an annotations view has no annotations: nothing is loaded, highlighted or selected
         setAnnotations(null)
@@ -246,6 +307,14 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
               annotation: annotations.find(a => a.id === config.selectedAnnotationId) ?? null,
               origin: 'config'
             } })
+          } else if (config.highlightedAnnotation) {
+            // The highlighted annotation of a bookmarked state can target the body of an annotation of the item: that
+            // annotation is selected - the first one of the item when it targets several - and its target in the
+            // body is highlighted (see GenericTextRenderer)
+            const referenced = getHighlightedAnnotationIds(config.highlightedAnnotation)
+              .map(id => annotations.find(a => a.id === id))
+              .find(Boolean)
+            if (referenced) openAnnotations({ selectedAnnotation: { annotation: referenced, origin: 'bookmarking' } })
           }
         } catch (e) {
           logError(e, t)
@@ -373,6 +442,11 @@ const PanelProvider: FC<PanelProviderProps> = ({ children, panelId, onLoaded }) 
       annotations,
       selectedAnnotation: panelState.selectedAnnotation,
       setSelectedAnnotation,
+      highlightedMap,
+      hideHighlight,
+      clearHighlight,
+      highlightedTargetsCount,
+      reportHighlightedTargetsCount,
       showTextOptions,
       setShowTextOptions,
       usePanelTranslation,

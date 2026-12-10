@@ -1,0 +1,81 @@
+{
+  "type": "Annotation",
+  "motivation": [
+    "contentState"
+  ],
+  "target": [
+    {
+      "id": "http://localhost:8181/example/items/book2-page1.json",
+      "type": "Item",
+      "state": {
+        "views": [
+          {
+            "view": "image",
+            "visible": true
+          },
+          {
+            "view": "text",
+            "visible": true,
+            "activeContentType": "transcription"
+          },
+          {
+            "view": "annotations",
+            "visible": false
+          }
+        ],
+        "annotation": {
+          "id": "http://localhost:8181/example/book2/page1/bookmarked-annotation-7",
+          "type": "Annotation",
+          "body": {
+            "type": "TextualBody",
+            "value": "On the configured item (page 1), in the diplomatic text only - the configured and bookmarked views show the transcription.",
+            "format": "text/plain"
+          },
+          "target": [
+            {
+              "source": {
+                "id": "http://localhost:8181/example/html/book2-page1_diplomatic.html",
+                "item": "http://localhost:8181/example/items/book2-page1.json"
+              },
+              "selector": {
+                "type": "CssSelector",
+                "value": "#dipl-precisely"
+              },
+              "format": "text/html"
+            },
+            {
+              "source": {
+                "id": "http://localhost:8181/example/html/book2-page1_diplomatic.html",
+                "item": "http://localhost:8181/example/items/book2-page1.json"
+              },
+              "selector": {
+                "type": "CssSelector",
+                "value": "#dipl-driving"
+              },
+              "format": "text/html"
+            },
+            {
+              "source": {
+                "id": "http://localhost:8181/example/html/book2-page1_diplomatic.html",
+                "item": "http://localhost:8181/example/items/book2-page1.json"
+              },
+              "selector": {
+                "type": "CssSelector",
+                "value": "#dipl-crowds"
+              },
+              "format": "text/html"
+            }
+          ]
+        }
+      },
+      "partOf": {
+        "id": "http://localhost:8181/example/manifests/book2.json",
+        "type": "Manifest",
+        "partOf": {
+          "id": "http://localhost:8181/example/collections/example.json",
+          "type": "Collection"
+        }
+      }
+    }
+  ]
+}

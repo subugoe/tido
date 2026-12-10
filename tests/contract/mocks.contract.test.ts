@@ -50,6 +50,7 @@ const SCHEMAS = {
   item: 'textapi#/components/schemas/Item',
   annotationCollection: 'annotation#/components/schemas/Collection',
   annotationPage: 'annotation#/components/schemas/Page',
+  annotation: 'annotation#/components/schemas/Annotation',
 } as const
 
 type Kind = keyof typeof SCHEMAS
@@ -58,6 +59,7 @@ type Kind = keyof typeof SCHEMAS
 const kindOf = (doc: JsonObject, path: string): Kind | null => {
   if (doc.type === 'AnnotationCollection') return 'annotationCollection'
   if (doc.type === 'AnnotationPage') return 'annotationPage'
+  if (doc.type === 'Annotation') return 'annotation'
   if (doc.textapiType === 'TextApiCollection') return 'collection'
   if (doc.textapiType === 'TextApiManifest') return 'manifest'
   if (doc.textapiType === 'TextApiItem' || 'textItemType' in doc) return 'item'
@@ -92,10 +94,13 @@ const violationsOf = (path: string): string[] => {
   return validate(doc) ? [] : describeErrors(validate.errors ?? []).map((line) => `[${kind}] ${line}`)
 }
 
-// DTS fixtures (tests/mocks/dts) speak the DTS API, not TextAPI, so the schemas below do not apply.
+// DTS fixtures (tests/mocks/dts) speak the DTS API, not TextAPI, and content states (content-states/, the
+// bookmarked states TIDO opens) are IIIF Content State annotations, which TIDO reads itself - the schemas below do
+// not apply to them.
+const isOtherSpec = (file: string) => file.startsWith('dts/') || /(^|\/)content-states\//.test(file)
 const fixtures = listJson(mocksDir)
   .map((path) => relative(mocksDir, path).replace(/\\/g, '/'))
-  .filter((file) => !file.startsWith('dts/'))
+  .filter((file) => !isOtherSpec(file))
 const actual = Object.fromEntries(fixtures.map((file) => [file, violationsOf(join(mocksDir, file))]))
 const baseline: Record<string, string[]> = existsSync(baselinePath)
   ? JSON.parse(readFileSync(baselinePath, 'utf8'))

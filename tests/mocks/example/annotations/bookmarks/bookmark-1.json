@@ -1,0 +1,44 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "http://localhost:8181/example/annotations/bookmarks/bookmark-1.json",
+  "type": "Annotation",
+  "motivation": "bookmarking",
+  "target": [
+    {
+      "source": {
+        "id": "http://localhost:8181/example/html/book2-page1_normalized.html",
+        "item": "http://localhost:8181/example/items/book2-page1.json"
+      },
+      "purpose": "bookmarking",
+      "selector": {
+        "type": "CssSelector",
+        "value": "#norm-watery"
+      },
+      "format": "text/html"
+    },
+    {
+      "source": {
+        "id": "http://localhost:8181/example/html/book2-page1_diplomatic.html",
+        "item": "http://localhost:8181/example/items/book2-page1.json"
+      },
+      "purpose": "bookmarking",
+      "selector": {
+        "type": "CssSelector",
+        "value": "#dipl-precisely"
+      },
+      "format": "text/html"
+    },
+    {
+      "source": {
+        "id": "http://localhost:8181/example/html/book2-page1_diplomatic.html",
+        "item": "http://localhost:8181/example/items/book2-page1.json"
+      },
+      "purpose": "bookmarking",
+      "selector": {
+        "type": "CssSelector",
+        "value": "#dipl-driving"
+      },
+      "format": "text/html"
+    }
+  ]
+}

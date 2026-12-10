@@ -10,7 +10,7 @@ import { useTextView } from '@/contexts/TextViewContext.tsx'
 import GenericTextRenderer from '@/components/panel/renderers/text/GenericTextRenderer.tsx'
 
 interface Props {
-  onReady?: () => void
+  onReady?: (text: Element) => void
 }
 
 const TextRenderer: FC<Props> = memo(({ onReady }) => {
