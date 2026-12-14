@@ -7,6 +7,7 @@ import { removeAttrs } from ".build/remove-attrs.js";
 import tailwindcss from "@tailwindcss/vite";
 import { fixTailwindScoping } from ".build/fix-tailwind-scoping.js";
 import {postcssRemoveLayer} from ".build/postcss-remove-layer.js";
+import { tifyClassicScript } from ".build/tify-classic-script.js";
 
 export default defineConfig(({ mode}) => {
   const projectName = process.argv.find(arg => arg.startsWith('--project='))?.split('=')[1] || null;
@@ -14,6 +15,7 @@ export default defineConfig(({ mode}) => {
 
   return {
     plugins: [
+      tifyClassicScript(),
       react(),
       tailwindcss(),
       ...(env.VITE_ENV === 'production' ? [removeAttrs(['data-cy'])] : []),

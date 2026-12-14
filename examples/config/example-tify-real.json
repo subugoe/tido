@@ -1,0 +1,64 @@
+{
+  "annotations": {
+    "filters": {
+      "items": [
+        {
+          "types": ["EditorialComment-epi"]},
+        {
+          "types": ["EditorialComment-phil"]},
+        {
+          "types": ["PoetologicalGlossary"]}
+      ]
+    },
+    "tooltipTypes": [
+      "DictLink",
+      "Linguistic",
+      "BibliographicReference"
+    ],
+    "disableSynopsisSelection": true,
+    "disableHighlighting": ["DictLink", "Linguistic", "BibliographicReference", "EditorialComment-epi", "EditorialComment-phil", "PoetologicalGlossary"],
+    "types": {
+      "EditorialComment-epi": {
+        "label": "Epigraphischer Kommentar"
+      },
+      "EditorialComment-phil": {
+        "label": "Philologischer Kommentar"
+      },
+      "PoetologicalGlossary": {
+        "label": "Versstruktur und Stilistik"
+      }
+    }
+  },
+  "lang": "de",
+  "theme": {
+    "primaryColor": "#3AA675"
+  },
+  "panels": [
+    {
+      "collection": "https://eupt-tido5.d.sub.uni-goettingen.de/api/eupt/collections/all",
+      "manifest": "https://eupt-tido5.d.sub.uni-goettingen.de/api/eupt/manifests/KTU__1.14"
+    }
+  ],
+
+  "panelViews": [
+    {
+      "label": "Autographie",
+      "view": "image"
+    }, {
+      "label": "Transliteration",
+      "view": "text",
+      "contentTypes": ["facsimile"]
+    }, {
+      "label": "Vokalisation & Übersetzung",
+      "view": "text",
+      "contentTypes": ["philology"]
+    }, {
+      "view": "annotations"
+    }
+  ],
+  "showSynopsisNavigation": false,
+  "showContentTypeToggle": false,
+  "rootCollections": [
+    "https://eupt-tido5.d.sub.uni-goettingen.de/api/eupt/collections/all"
+  ]
+}
