@@ -11,6 +11,13 @@ export function getAnnotationLabel(annotation: Annotation): string {
   return (doc.body.textContent ?? '').replace(/\s+/g, ' ').trim()
 }
 
+// The text that names an annotation while it is collapsed: its description where the API gives one,
+// else - as before - the text of its body. Open, a row shows the body itself.
+export function getAnnotationSummary(annotation: Annotation): string {
+  const description = annotation.description?.replace(/\s+/g, ' ').trim()
+  return description || getAnnotationLabel(annotation)
+}
+
 // The name of an annotation's type: its label from the config, else the type itself.
 export function useTypeLabel() {
   const { annotations: annotationsConfig } = useConfig()

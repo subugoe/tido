@@ -6,7 +6,7 @@ import { useVariantWitnesses } from '@/components/panel/views/annotations/Varian
 import WitnessChip from '@/components/panel/views/annotations/WitnessChip.tsx'
 import { getAnnotationType } from '@/utils/annotation-data.ts'
 import { cn } from '@/lib/utils.ts'
-import { getAnnotationLabel, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
+import { getAnnotationSummary, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
 import { getFrameClass, SELECTED_FRAME_CLASS } from '@/components/panel/views/annotations/aligned/frame.ts'
 import AnnotationBody from '@/components/panel/views/annotations/aligned/AnnotationBody.tsx'
 
@@ -34,7 +34,7 @@ const ChildAnnotationLink: FC<{ annotation: Annotation, open: boolean, onOpen: (
   const { onMouseEnter, onMouseLeave } = useHoverAnnotationsHandlers([annotation.id])
   const getTypeLabel = useTypeLabel()
   const typeLabel = getTypeLabel(annotation)
-  const label = useMemo(() => getAnnotationLabel(annotation), [annotation])
+  const label = useMemo(() => getAnnotationSummary(annotation), [annotation])
 
   return <li data-child-annotation-link={annotation.id}>
     <button
@@ -99,7 +99,7 @@ const AnnotationRow: FC<Props> = ({ annotation, expanded, selected = expanded, s
   const [pointerOnRow, setPointerOnRow] = useState(false)
 
   const typeLabel = getTypeLabel(annotation)
-  const label = useMemo(() => getAnnotationLabel(annotation), [annotation])
+  const label = useMemo(() => getAnnotationSummary(annotation), [annotation])
   const children = childrenOf(annotation.id)
   const isVariant = getAnnotationType(annotation) === 'Variant'
   const witnesses = useVariantWitnesses(annotation)

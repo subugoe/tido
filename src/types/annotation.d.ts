@@ -33,6 +33,7 @@ declare global {
     modified: string
     /** Via */
     via?: string | null
+    description?: string
   }
   /**
    * Collection

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils.ts'
 import { isGroupOverlay, placeOverlay } from '@/utils/detail-overlay.ts'
 import AnnotationRow, { RowBody } from '@/components/panel/views/annotations/aligned/AnnotationRow.tsx'
 import { Badge } from '@/components/ui/badge.tsx'
-import { getAnnotationLabel, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
+import { getAnnotationSummary, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
 import { getFrameClass } from '@/components/panel/views/annotations/aligned/frame.ts'
 import { onEscapeKey } from '@/components/panel/views/annotations/aligned/keyboard.ts'
 import GroupTitle, { useGroupName } from '@/components/panel/views/annotations/aligned/GroupTitle.tsx'
@@ -113,7 +113,7 @@ const AlignedDetailOverlay: FC<Props> = ({ overlay, anchor, listRef, scrollConta
   const typeLabel = getTypeLabel(firstAnnotation)
   const selected = !isGroup
   const hovered = pointer === 'overlay'
-  const title = isGroup ? getGroupName(annotations.length) : getAnnotationTitle(typeLabel, getAnnotationLabel(firstAnnotation))
+  const title = isGroup ? getGroupName(annotations.length) : getAnnotationTitle(typeLabel, getAnnotationSummary(firstAnnotation))
 
   const openChild = (rowId: string) => (child: Annotation) => {
     const open = overlay.selectedRow === rowId && overlay.openChild === child.id

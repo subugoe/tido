@@ -6,7 +6,7 @@ import { ALIGNED_GROUP_HEIGHT, ALIGNED_ENTRY_HEIGHT, getEntryKey, getMemberIds, 
 import { cn } from '@/lib/utils.ts'
 import { Badge } from '@/components/ui/badge.tsx'
 import GroupTitle, { useGroupName } from '@/components/panel/views/annotations/aligned/GroupTitle.tsx'
-import { getAnnotationLabel, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
+import { getAnnotationSummary, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
 
 // How far the second frame behind a group lies offset - it shows the group stands for several entries.
 const STACK_OFFSET = 2
@@ -37,7 +37,7 @@ const EntryButton: FC<EntryButtonProps> = ({ entry, childrenOf, onSelect }) => {
   const isHovered = useIsAnnotationHovered(annotation.id)
   const hoverHandlers = useHoverAnnotationsHandlers([annotation.id])
   const typeLabel = getTypeLabel(annotation)
-  const label = useMemo(() => getAnnotationLabel(annotation), [annotation])
+  const label = useMemo(() => getAnnotationSummary(annotation), [annotation])
   const subCount = childrenOf(annotation.id).length
 
   const accessibleName = [

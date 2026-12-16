@@ -8,7 +8,7 @@ import { getSelectorValue } from '@/utils/annotations.ts'
 import { observeWithChildren, queryTargetElements, scrollProgrammatically } from '@/utils/dom.ts'
 import { getChildAnnotationColumnGrowth, MIN_TEXT_WIDTH, CHILD_ANNOTATION_COLUMN_WIDTH } from '@/utils/child-annotation-column.ts'
 import AnnotationBody from '@/components/panel/views/annotations/aligned/AnnotationBody.tsx'
-import { getAnnotationLabel, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
+import { getAnnotationSummary, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
 import { onEscapeKey } from '@/components/panel/views/annotations/aligned/keyboard.ts'
 
 // How long the texts are kept in place after the column changes its width - long enough for the pane layout
@@ -52,7 +52,7 @@ const Path: FC<{ model: ChildAnnotationColumnModel }> = ({ model }) => {
   const getTypeLabel = useTypeLabel()
   const label = (id: string) => {
     const annotation = model.annotationsById.get(id)
-    return annotation ? getAnnotationTitle(getTypeLabel(annotation), getAnnotationLabel(annotation)) : id
+    return annotation ? getAnnotationTitle(getTypeLabel(annotation), getAnnotationSummary(annotation)) : id
   }
 
   return <nav aria-label={t('path')} className="min-w-0 flex-1">
