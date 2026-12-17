@@ -30,6 +30,30 @@ function getAnnotationType(annotation: Annotation): string | undefined {
   return getAnnotationBody(annotation)?.annotationType ?? undefined
 }
 
+function hasMotivation(annotation: Annotation | null | undefined, motivation: string): boolean {
+  return toArray(annotation?.motivation).includes(motivation)
+}
+
+function isLinkingAnnotation(annotation: Annotation | null | undefined): boolean {
+  return hasMotivation(annotation, 'linking')
+}
+
+// The URL a linking annotation points at: the id or source of a resource body, else the first link
+// in a textual body, or its value when that is a URL itself.
+function getLinkUrl(annotation: Annotation): string | undefined {
+  const resourceBody = getResourceBody(annotation)
+  if (resourceBody) {
+    const { source } = resourceBody
+    return resourceBody.id ?? (typeof source === 'string' ? source : source?.id) ?? undefined
+  }
+
+  const value = getTextualBody(annotation)?.value?.trim()
+  if (!value) return undefined
+  const href = value.match(/<a\s[^>]*href\s*=\s*["']([^"']+)["']/i)?.[1]
+  if (href) return href
+  return /^https?:\/\/\S+$/i.test(value) ? value : undefined
+}
+
 // Always an array of target objects. A target given as plain IRI becomes a target without selector.
 function getAnnotationTargets(annotation: Annotation): AnnotationTarget[] {
   return toArray(annotation?.target).map((target) =>
@@ -58,6 +82,9 @@ export {
   getTextualBody,
   getResourceBody,
   getAnnotationType,
+  hasMotivation,
+  isLinkingAnnotation,
+  getLinkUrl,
   getAnnotationTargets,
   getPageAnnotations,
   getPageWitnesses,
