@@ -54,6 +54,10 @@ describe('Accessibility', () => {
     visitAndWait(baseConfig)
     cy.get('[data-cy="metadata-toggle"]').first().click()
     cy.get('[data-cy="metadata-content"]').should('be.visible')
+    // The popover fades and zooms in - axe would measure the text contrast mid-transition
+    cy.get('[data-cy="metadata-content"]').closest('[data-slot="popover-content"]')
+      .should('have.css', 'opacity', '1')
+      .and('have.css', 'transform', 'none')
     cy.checkAccessibility('.tido', { skipRules: KNOWN.metadata })
   })
 
