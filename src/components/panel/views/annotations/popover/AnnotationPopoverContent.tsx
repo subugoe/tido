@@ -1,9 +1,10 @@
-import { FC, ReactNode, useEffect, useRef, useState } from 'react'
+import { FC, Fragment, ReactNode, useEffect, useRef, useState } from 'react'
 import TooltipItem from '@/components/panel/views/annotations/popover/items/TooltipItem.tsx'
 import CrossRefItem from '@/components/panel/views/annotations/popover/items/CrossRefItem.tsx'
+import LinkItem from '@/components/panel/views/annotations/popover/items/LinkItem.tsx'
 import BaseItem from '@/components/panel/views/annotations/popover/items/BaseItem.tsx'
 import { usePanel } from '@/contexts/PanelContext.tsx'
-import { getAnnotationTargets } from '@/utils/annotation-data.ts'
+import { getAnnotationTargets, isLinkingAnnotation } from '@/utils/annotation-data.ts'
 import { Button } from '@/components/ui/button.tsx'
 import { X } from 'lucide-react'
 
@@ -72,6 +73,11 @@ const AnnotationPopoverContent : FC<Props> = ({
   }
 
 
+  // every area shows an annotation with the motivation 'linking' as a link, the others with its own item
+  function renderItem(annotation: Annotation, renderDefault: () => ReactNode) {
+    return isLinkingAnnotation(annotation) ? <LinkItem annotation={annotation} /> : renderDefault()
+  }
+
   function renderLabel(label: string) {
     return <p data-cy="popover-section-label" className="py-1 mb-1 text-xs font-medium text-muted-foreground">{label}</p>
   }
@@ -109,17 +115,23 @@ const AnnotationPopoverContent : FC<Props> = ({
       {tooltipAnnotationsRef.current.length > 0 && (
         <div data-cy="popover-tooltip-section" className={crossRefAnnotations.length > 0 ? 'border-b border-border' : ''}>
           {renderLabel(t('tooltip'))}
-          {tooltipAnnotationsRef.current.map((ta) => <div className="mb-2"><TooltipItem key={ta.id} annotation={ta} /></div>)}
+          {tooltipAnnotationsRef.current.map((ta) => <div key={ta.id} className="mb-2">
+            {renderItem(ta, () => <TooltipItem annotation={ta} />)}
+          </div>)}
         </div>
       )}
       {crossRefAnnotations.length > 0 && <div data-cy="popover-reference-section" className="flex flex-col gap-1">
         {renderLabel(t('reference'))}
-        {crossRefAnnotations.map((annotation, i) => <CrossRefItem key={i} annotation={annotation} onSelect={handleCrossRefSelection} />)}
+        {crossRefAnnotations.map((annotation, i) => <Fragment key={i}>
+          {renderItem(annotation, () => <CrossRefItem annotation={annotation} onSelect={handleCrossRefSelection} />)}
+        </Fragment>)}
       </div>}
       {normalAnnotationsRef.current.length > 0 && (
         <div data-cy="popover-annotations-section" className={`flex flex-col gap-2 ${(crossRefAnnotations.length > 0 || tooltipAnnotationsRef.current.length > 0) ? 'border-t pt-2 border-border' : ''}`}>
           {renderLabel(tooltipAnnotationsRef.current.length === 0 && crossRefAnnotations.length === 0 ? t('annotations') : t('more_annotations'))}
-          {normalAnnotationsRef.current.map(na => <BaseItem key={na.id} annotation={na} source={source} onSelect={() => onBaseItemSelect(isSourceText)}  />)}
+          {normalAnnotationsRef.current.map(na => <Fragment key={na.id}>
+            {renderItem(na, () => <BaseItem annotation={na} source={source} onSelect={() => onBaseItemSelect(isSourceText)} />)}
+          </Fragment>)}
         </div>
       )}
       {children && (

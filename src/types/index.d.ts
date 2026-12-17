@@ -28,6 +28,12 @@ declare global {
     refs?: Witness[]
   }
 
+  // The W3C motivation of an annotation (e.g. 'linking'), delivered by projects although the
+  // Annotation API schema does not list it.
+  interface Annotation {
+    motivation?: string | string[]
+  }
+
   // Body holding the annotation content. Variant bodies list the witnesses (`idno`s) they apply to.
   interface AnnotationTextualBody extends EmbeddedTextualBody {
     type?: 'TextualBody'
