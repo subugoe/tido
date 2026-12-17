@@ -143,7 +143,7 @@ describe('Annotation popover content', () => {
       popover().find('[data-cy="popover-annotations-section"]').should('exist')
       normalItem().should('have.length', 1)
         .and('have.attr', 'data-annotation', annotation('annotation-7'))
-        .and('contain.text', 'The opening sentence is a classic example of free indirect discourse')
+        .and('contain.text', 'Free indirect discourse')
         .and('not.have.attr', 'data-selected')
 
       // nothing is selected until the normal annotation is clicked
@@ -204,10 +204,10 @@ describe('Annotation popover content', () => {
       normalItems().should('have.length', 2)
       normalItems().eq(0)
         .should('have.attr', 'data-annotation', annotation('annotation-1'))
-        .and('contain.text', 'This is one of the most famous opening lines')
+        .and('contain.text', 'Famous opening line')
       normalItems().eq(1)
         .should('have.attr', 'data-annotation', annotation('annotation-7'))
-        .and('contain.text', 'The opening sentence is a classic example of free indirect discourse')
+        .and('contain.text', 'Free indirect discourse')
       popover().find('[data-cy="popover-annotation-item"][data-selected]').should('not.exist')
 
       // nothing is selected until one of the items is clicked
@@ -325,7 +325,7 @@ describe('Annotation popover content', () => {
 
         normalItems().should('have.length', 1)
           .and('have.attr', 'data-annotation', annotation('annotation-9'))
-          .and('contain.text', 'Mr. Bennet\'s terse reply demonstrates')
+          .and('contain.text', 'Economy of dialogue')
 
         // nothing is selected until the annotation is clicked
         cy.get(selectors.annotationsView).should('not.exist')
@@ -385,7 +385,7 @@ describe('Annotation popover content', () => {
 
       popover().find('[data-cy="popover-annotation-item"]').should('have.length', 1)
         .and('have.attr', 'data-annotation', annotation('annotation-4'))
-        .and('contain.text', 'The estate rented by Mr. Bingley')
+        .and('contain.text', 'Netherfield Park')
 
       popover().find(selectors.tooltipSection).should('not.exist')
       cy.get(selectors.annotationsView).should('not.exist')

@@ -4,7 +4,7 @@ import GenericTextRenderer from '@/components/panel/renderers/text/GenericTextRe
 import VariantContent from '@/components/panel/views/annotations/VariantContent.tsx'
 import { getAnnotationType, getTextualBody } from '@/utils/annotation-data.ts'
 import { cn } from '@/lib/utils.ts'
-import { getAnnotationLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
+import { getAnnotationBodyText } from '@/utils/annotation-labels.ts'
 import { useHighlightedTargetsInAnnotation } from '@/components/panel/views/annotations/useHighlightedTargetsInAnnotation.ts'
 
 // From this many characters on a body is cut after six lines and can be shown in full on demand.
@@ -16,7 +16,7 @@ const AnnotationBody: FC<{ annotation: Annotation, showWitnesses?: boolean }> = 
   const { t } = useTranslation()
   const [full, setFull] = useState(false)
   const id = useId()
-  const isLong = useMemo(() => getAnnotationLabel(annotation).length >= LONG_BODY_LENGTH, [annotation])
+  const isLong = useMemo(() => getAnnotationBodyText(annotation).length >= LONG_BODY_LENGTH, [annotation])
   const isVariant = getAnnotationType(annotation) === 'Variant'
   const clamped = isLong && !full
   const bodyRef = useRef<HTMLDivElement>(null)

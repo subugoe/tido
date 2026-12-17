@@ -6,7 +6,9 @@ import { useVariantWitnesses } from '@/components/panel/views/annotations/Varian
 import WitnessChip from '@/components/panel/views/annotations/WitnessChip.tsx'
 import { getAnnotationType } from '@/utils/annotation-data.ts'
 import { cn } from '@/lib/utils.ts'
-import { getAnnotationLabel, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
+import { getAnnotationHeaderText } from '@/utils/annotation-labels.ts'
+import { useAnnotationLabels } from '@/components/panel/views/annotations/useAnnotationLabels.ts'
+import TypeBadge from '@/components/panel/views/annotations/TypeBadge.tsx'
 import { getFrameClass, SELECTED_FRAME_CLASS } from '@/components/panel/views/annotations/aligned/frame.ts'
 import AnnotationBody from '@/components/panel/views/annotations/aligned/AnnotationBody.tsx'
 
@@ -32,15 +34,13 @@ interface Props {
 // selected annotation, and the link marks the way from the row to the column.
 const ChildAnnotationLink: FC<{ annotation: Annotation, open: boolean, onOpen: () => void }> = ({ annotation, open, onOpen }) => {
   const { onMouseEnter, onMouseLeave } = useHoverAnnotationsHandlers([annotation.id])
-  const getTypeLabel = useTypeLabel()
-  const typeLabel = getTypeLabel(annotation)
-  const label = useMemo(() => getAnnotationLabel(annotation), [annotation])
+  const { typeLabel, summary, title } = useAnnotationLabels(annotation)
 
   return <li data-child-annotation-link={annotation.id}>
     <button
       type="button"
       aria-expanded={open}
-      aria-label={getAnnotationTitle(typeLabel, label)}
+      aria-label={title}
       onClick={onOpen}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
@@ -53,7 +53,7 @@ const ChildAnnotationLink: FC<{ annotation: Annotation, open: boolean, onOpen: (
     >
       <CornerDownRight size={14} aria-hidden className="shrink-0 text-muted-foreground" />
       <span aria-hidden className="shrink-0 text-xs text-muted-foreground">{typeLabel}</span>
-      <span aria-hidden className="min-w-0 flex-1 truncate">{label}</span>
+      <span aria-hidden className="min-w-0 flex-1 truncate">{summary}</span>
     </button>
   </li>
 }
@@ -87,19 +87,19 @@ export const RowBody: FC<{
   </>
 }
 
-// One annotation in the detail overlay or in a column: a header that expands its body. Selected - itself or
+// One annotation in the detail overlay or in a column: a header that expands its body. Collapsed, the header
+// names the annotation by its summary; open, it keeps the description, if there is one. Selected - itself or
 // a child annotation of it - it shows a 2px frame around its header and body; open but not selected, a
 // quiet 1px frame. Hovered, it shows a 1px frame in the primary color.
 const AnnotationRow: FC<Props> = ({ annotation, expanded, selected = expanded, showTextHover = true, childrenOf, onToggle, onOpenChild, openChildId }) => {
   const { onMouseEnter, onMouseLeave } = useHoverAnnotationsHandlers([annotation.id])
   const isHovered = useIsAnnotationHovered(annotation.id)
-  const getTypeLabel = useTypeLabel()
+  const { typeLabel, title } = useAnnotationLabels(annotation)
   const bodyId = useId()
   // the pointer is on this row - its hover always shows, overlay or not
   const [pointerOnRow, setPointerOnRow] = useState(false)
 
-  const typeLabel = getTypeLabel(annotation)
-  const label = useMemo(() => getAnnotationLabel(annotation), [annotation])
+  const headerText = useMemo(() => getAnnotationHeaderText(annotation, expanded), [annotation, expanded])
   const children = childrenOf(annotation.id)
   const isVariant = getAnnotationType(annotation) === 'Variant'
   const witnesses = useVariantWitnesses(annotation)
@@ -123,7 +123,7 @@ const AnnotationRow: FC<Props> = ({ annotation, expanded, selected = expanded, s
       type="button"
       aria-expanded={expanded}
       aria-controls={bodyId}
-      aria-label={getAnnotationTitle(typeLabel, label)}
+      aria-label={title}
       onClick={onToggle}
       className={cn(
         'flex w-full min-h-8 items-center gap-2 rounded-md px-1.5 text-left text-sm cursor-pointer',
@@ -131,15 +131,16 @@ const AnnotationRow: FC<Props> = ({ annotation, expanded, selected = expanded, s
       )}
     >
       {expanded ? <ChevronDown size={14} aria-hidden className="shrink-0" /> : <ChevronRight size={14} aria-hidden className="shrink-0" />}
-      <span aria-hidden className="shrink-0 text-xs text-muted-foreground">{typeLabel}</span>
-      <span aria-hidden className={cn('min-w-0 flex-1', !expanded && 'truncate')}>{expanded ? '' : label}</span>
+      <TypeBadge label={typeLabel} />
+      <span aria-hidden className="min-w-0 flex-1 truncate">{headerText}</span>
       <span aria-hidden className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
         {isVariant && witnesses.map((witness) => <WitnessChip idno={witness} key={witness} />)}
         {children.length > 0 && <span>↳ {children.length}</span>}
       </span>
     </button>
 
-    {expanded && <div id={bodyId} className="flex flex-col gap-2 px-1.5 pb-2 pt-1">
+    {/* the body starts where the text of the type label does: header padding, chevron, gap, badge padding */}
+    {expanded && <div id={bodyId} className="flex flex-col gap-2 pl-8.5 pr-1.5 pb-2 pt-1">
       <RowBody annotation={annotation} childrenOf={childrenOf} onOpenChild={onOpenChild} openChildId={openChildId} showWitnesses={!isVariant} />
     </div>}
   </li>

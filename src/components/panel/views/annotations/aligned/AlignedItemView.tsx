@@ -4,9 +4,9 @@ import { usePanel } from '@/contexts/PanelContext.tsx'
 import { useHoverAnnotationsHandlers, useIsAnnotationHovered, useIsAnyAnnotationHovered } from '@/contexts/TextContext.tsx'
 import { ALIGNED_GROUP_HEIGHT, ALIGNED_ENTRY_HEIGHT, getEntryKey, getMemberIds, isGroupItem } from '@/utils/aligned-layout.ts'
 import { cn } from '@/lib/utils.ts'
-import { Badge } from '@/components/ui/badge.tsx'
 import GroupTitle, { useGroupName } from '@/components/panel/views/annotations/aligned/GroupTitle.tsx'
-import { getAnnotationLabel, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
+import { useAnnotationLabels } from '@/components/panel/views/annotations/useAnnotationLabels.ts'
+import TypeBadge from '@/components/panel/views/annotations/TypeBadge.tsx'
 
 // How far the second frame behind a group lies offset - it shows the group stands for several entries.
 const STACK_OFFSET = 2
@@ -30,18 +30,15 @@ interface EntryButtonProps {
 const EntryButton: FC<EntryButtonProps> = ({ entry, childrenOf, onSelect }) => {
   const { t } = useTranslation()
   const { selectedAnnotation } = usePanel()
-  const getTypeLabel = useTypeLabel()
-
   const { annotation } = entry
+  const { typeLabel, summary, description, title } = useAnnotationLabels(annotation)
   const isSelected = selectedAnnotation?.annotation?.id === annotation.id
   const isHovered = useIsAnnotationHovered(annotation.id)
   const hoverHandlers = useHoverAnnotationsHandlers([annotation.id])
-  const typeLabel = getTypeLabel(annotation)
-  const label = useMemo(() => getAnnotationLabel(annotation), [annotation])
   const subCount = childrenOf(annotation.id).length
 
   const accessibleName = [
-    getAnnotationTitle(typeLabel, label),
+    title,
     subCount > 0 && t('child_annotations_count', { count: subCount })
   ].filter(Boolean).join(', ')
 
@@ -51,7 +48,7 @@ const EntryButton: FC<EntryButtonProps> = ({ entry, childrenOf, onSelect }) => {
     {...(isSelected ? { 'data-selected': true } : {})}
     aria-pressed={isSelected}
     aria-label={accessibleName}
-    title={label}
+    title={summary}
     onClick={(e) => {
       e.stopPropagation()
       onSelect(entry)
@@ -65,7 +62,8 @@ const EntryButton: FC<EntryButtonProps> = ({ entry, childrenOf, onSelect }) => {
     )}
     style={{ height: ALIGNED_ENTRY_HEIGHT }}
   >
-    <Badge aria-hidden variant="muted" className="rounded-full px-1.5 leading-none">{typeLabel}</Badge>
+    <TypeBadge label={typeLabel} />
+    {description && <span aria-hidden className="min-w-0 flex-1 truncate">{description}</span>}
     {subCount > 0 && <span aria-hidden className="ml-auto shrink-0 text-xs text-muted-foreground">↳ {subCount}</span>}
   </button>
 }

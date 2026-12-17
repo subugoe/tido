@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button.tsx'
 import { cn } from '@/lib/utils.ts'
 import { isGroupOverlay, placeOverlay } from '@/utils/detail-overlay.ts'
 import AnnotationRow, { RowBody } from '@/components/panel/views/annotations/aligned/AnnotationRow.tsx'
-import { Badge } from '@/components/ui/badge.tsx'
-import { getAnnotationLabel, getAnnotationTitle, useTypeLabel } from '@/components/panel/views/annotations/aligned/annotation-labels.ts'
+import { getAnnotationDescription, getAnnotationSummary, getAnnotationTitle } from '@/utils/annotation-labels.ts'
+import { useTypeLabel } from '@/components/panel/views/annotations/useAnnotationLabels.ts'
+import TypeBadge from '@/components/panel/views/annotations/TypeBadge.tsx'
 import { getFrameClass } from '@/components/panel/views/annotations/aligned/frame.ts'
 import { onEscapeKey } from '@/components/panel/views/annotations/aligned/keyboard.ts'
 import GroupTitle, { useGroupName } from '@/components/panel/views/annotations/aligned/GroupTitle.tsx'
@@ -113,7 +114,8 @@ const AlignedDetailOverlay: FC<Props> = ({ overlay, anchor, listRef, scrollConta
   const typeLabel = getTypeLabel(firstAnnotation)
   const selected = !isGroup
   const hovered = pointer === 'overlay'
-  const title = isGroup ? getGroupName(annotations.length) : getAnnotationTitle(typeLabel, getAnnotationLabel(firstAnnotation))
+  const description = getAnnotationDescription(firstAnnotation)
+  const title = isGroup ? getGroupName(annotations.length) : getAnnotationTitle(typeLabel, getAnnotationSummary(firstAnnotation))
 
   const openChild = (rowId: string) => (child: Annotation) => {
     const open = overlay.selectedRow === rowId && overlay.openChild === child.id
@@ -158,7 +160,10 @@ const AlignedDetailOverlay: FC<Props> = ({ overlay, anchor, listRef, scrollConta
       >
         {isGroup
           ? <GroupTitle count={annotations.length} />
-          : <Badge aria-hidden variant="muted" className="rounded-full px-1.5 leading-none">{typeLabel}</Badge>}
+          : <>
+            <TypeBadge label={typeLabel} />
+            {description && <span aria-hidden className="min-w-0 flex-1 truncate font-normal">{description}</span>}
+          </>}
       </h3>
       {placement?.edge && <Button size="xs" variant="ghost" onClick={actions.backToItem} data-cy="detail-overlay-back">
         {placement.edge === 'top' ? <ArrowUp /> : <ArrowDown />}
@@ -171,12 +176,13 @@ const AlignedDetailOverlay: FC<Props> = ({ overlay, anchor, listRef, scrollConta
 
     {/* A single annotation shows its body right away; a group lists its members as rows - several may be
         open, one of them selected. */}
+    {/* the body starts where the text of the type label does: heading padding, badge padding */}
     {!isGroup && <div
       id={bodyId}
       data-annotation-row={firstAnnotation.id}
       onMouseEnter={() => setHoveredAnnotations([firstAnnotation.id])}
       onMouseLeave={() => setHoveredAnnotations(null)}
-      className="flex min-h-0 flex-col gap-2 overflow-y-auto border-t border-border px-3 py-2"
+      className="flex min-h-0 flex-col gap-2 overflow-y-auto border-t border-border pl-3.5 pr-3 py-2"
     >
       <RowBody
         annotation={firstAnnotation}

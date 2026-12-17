@@ -28,10 +28,13 @@ declare global {
     refs?: Witness[]
   }
 
-  // The W3C motivation of an annotation (e.g. 'linking'), delivered by projects although the
-  // Annotation API schema does not list it.
+  // Fields of an annotation delivered by projects although the Annotation API schema does not list them.
   interface Annotation {
+    // the W3C motivation, e.g. 'linking'
     motivation?: string | string[]
+    // a short text naming the annotation - where given, the views name a collapsed annotation by it
+    // instead of its body text
+    description?: string
   }
 
   // Body holding the annotation content. Variant bodies list the witnesses (`idno`s) they apply to.

@@ -1,10 +1,9 @@
-import { FC, MouseEvent, useEffect, useState } from 'react'
-import { useConfig } from '@/contexts/ConfigContext.tsx'
+import { FC, MouseEvent } from 'react'
 import { Badge } from '@/components/ui/badge.tsx'
 import { usePanel } from '@/contexts/PanelContext.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { MoveRight } from 'lucide-react'
-import { getAnnotationType, getTextualBody } from '@/utils/annotation-data.ts'
+import { useAnnotationLabels } from '@/components/panel/views/annotations/useAnnotationLabels.ts'
 
 interface Props {
   annotation: Annotation | null,
@@ -13,15 +12,11 @@ interface Props {
 }
 
 const BaseItem: FC<Props> = ({ annotation, source, onSelect }) => {
-  const { annotations: annotationsConfig } = useConfig()
   const { openAnnotations, selectedAnnotation, usePanelTranslation } = usePanel()
   const { t } = usePanelTranslation()
 
-  const [text, setText] = useState('')
-
-  const type = getAnnotationType(annotation)
-  const typeLabel = annotationsConfig?.types?.[type]?.label ?? type
-  const content = getTextualBody(annotation)?.value
+  // the popover has no expanded state: the item names the annotation by its summary - its description, else its body text
+  const { typeLabel, summary } = useAnnotationLabels(annotation)
   const isSelected = selectedAnnotation?.annotation.id === annotation.id
 
   function handleSelection(e: MouseEvent) {
@@ -35,13 +30,6 @@ const BaseItem: FC<Props> = ({ annotation, source, onSelect }) => {
     if (onSelect) onSelect(source)
   }
 
-  useEffect(() => {
-    if (!content) return
-    const parser = new DOMParser()
-    const doc = parser.parseFromString(content, 'text/html')
-    setText(doc.body.innerText)
-  }, [content])
-
   return (
     <div
       data-cy="popover-annotation-item"
@@ -52,7 +40,7 @@ const BaseItem: FC<Props> = ({ annotation, source, onSelect }) => {
       onClick={(e) => handleSelection(e)}
     >
       <div className="flex gap-4">
-        <div className="whitespace-nowrap truncate overflow-hidden text-sm">{text}</div>
+        <div className="whitespace-nowrap truncate overflow-hidden text-sm">{summary}</div>
         <Badge variant="muted" className="ml-auto truncate group-hover:not-group-data-selected:invisible">{typeLabel}</Badge>
         <Button size="xs" className="absolute top-1.5 right-2 hidden group-hover:not-group-data-selected:flex">
           {t('show_in_annotations')} <MoveRight />

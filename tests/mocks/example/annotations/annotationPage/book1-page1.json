@@ -13,6 +13,7 @@
   "items": [
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-1",
+      "description": "Famous opening line",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -34,6 +35,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-2",
+      "description": "Wealthy bachelors",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -55,6 +57,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-3",
+      "description": "Mr. Bennet",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -76,6 +79,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-4",
+      "description": "Netherfield Park",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -97,6 +101,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-5",
+      "description": "Mrs. Long",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -118,6 +123,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-6",
+      "description": "Neighbourhood in Regency England",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -139,6 +145,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-diplomatic-1",
+      "description": "Manuscript variant",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -160,6 +167,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-diplomatic-2",
+      "description": "Period spelling",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -181,6 +189,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-diplomatic-3",
+      "description": "Interlinear revision",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -202,6 +211,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-normalized-1",
+      "description": "Period phrasing",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -223,6 +233,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-normalized-2",
+      "description": "Local gentry",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -244,6 +255,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-normalized-3",
+      "description": "Standardized spelling",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -265,6 +277,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-L2-1",
+      "description": "Austen scholarship",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -333,6 +346,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-L2-2",
+      "description": "Georgian England",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -350,6 +364,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-L2-3",
+      "description": "Ironic detachment",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -489,6 +504,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-7",
+      "description": "Free indirect discourse",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -510,6 +526,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-8",
+      "description": "A good fortune in 1813",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -531,6 +548,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-9",
+      "description": "Economy of dialogue",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
@@ -552,6 +570,7 @@
     },
     {
       "id": "http://localhost:8181/example/book1/page1/rev1/annotation-10",
+      "description": "Information network",
       "type": "Annotation",
       "body": {
         "type": "TextualBody",
