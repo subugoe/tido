@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { renderInPanel } from '@/test/render.tsx'
 import { createAnnotation } from '@/test/annotation.ts'
 import BaseItem from '@/components/panel/views/annotations/popover/items/BaseItem.tsx'
@@ -27,5 +28,22 @@ describe('BaseItem', () => {
     renderItem(createAnnotation({ annotationType: 'Comment' }))
 
     expect(screen.getByText('Comment')).toBeInTheDocument()
+  })
+
+  it('opens the link of a linking annotation without selecting it', async () => {
+    const openAnnotations = vi.fn()
+    const annotation = createAnnotation({ html: '<a href="https://en.wikipedia.org/wiki/Gatsby">Gatsby on Wikipedia</a>', motivation: 'linking' })
+    renderInPanel(<BaseItem annotation={annotation} source="https://example.org/content.html" />, { panel: { openAnnotations } })
+
+    expect(screen.getByText('Gatsby on Wikipedia')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'open_in_new_tab' }))
+
+    expect(openAnnotations).not.toHaveBeenCalled()
+  })
+
+  it('has no link action for another annotation', () => {
+    renderItem(createAnnotation({ html: '<a href="https://en.wikipedia.org/wiki/Gatsby">Gatsby</a>' }))
+
+    expect(screen.queryByRole('link', { name: 'open_in_new_tab' })).not.toBeInTheDocument()
   })
 })

@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createAnnotation } from '@/test/annotation.ts'
 import {
+  getAnnotationBodyKind,
   getAnnotationBodyText,
   getAnnotationDescription,
   getAnnotationHeaderText,
   getAnnotationSummary,
   getAnnotationTitle,
+  getDisplayedBodyText,
+  getLinkingBodyText,
   getTypeLabel,
   toOneLine,
 } from '@/utils/annotation-labels.ts'
@@ -83,6 +86,63 @@ describe('getAnnotationHeaderText', () => {
 
   it('leaves the body text to the body while open without a description', () => {
     expect(getAnnotationHeaderText(createAnnotation({ html }), true)).toBe('')
+  })
+})
+
+describe('getLinkingBodyText', () => {
+  const link = '<a href="https://en.wikipedia.org/wiki/Gatsby">Gatsby on Wikipedia</a>'
+
+  it('gives the text of the body, without its link', () => {
+    expect(getLinkingBodyText(createAnnotation({ html: link, motivation: 'linking' }))).toBe('Gatsby on Wikipedia')
+  })
+
+  it('falls back to the description, then to the URL', () => {
+    const empty = '<a href="https://en.wikipedia.org/wiki/Gatsby"></a>'
+    expect(getLinkingBodyText(createAnnotation({ html: empty, motivation: 'linking', description: 'Gatsby' }))).toBe('Gatsby')
+    expect(getLinkingBodyText(createAnnotation({ html: empty, motivation: 'linking' }))).toBe('https://en.wikipedia.org/wiki/Gatsby')
+  })
+})
+
+describe('getAnnotationBodyKind', () => {
+  it('shows a variant by its witnesses, also where it is linking', () => {
+    expect(getAnnotationBodyKind(createAnnotation({ annotationType: 'Variant' }))).toBe('variant')
+    expect(getAnnotationBodyKind(createAnnotation({ annotationType: 'Variant', motivation: 'linking' }))).toBe('variant')
+  })
+
+  it('shows a linking annotation by its text, any other by its markup', () => {
+    expect(getAnnotationBodyKind(createAnnotation({ motivation: ['commenting', 'linking'] }))).toBe('linking')
+    expect(getAnnotationBodyKind(createAnnotation({ motivation: 'commenting' }))).toBe('markup')
+    expect(getAnnotationBodyKind(null)).toBe('markup')
+  })
+})
+
+describe('getDisplayedBodyText', () => {
+  const empty = '<a href="https://en.wikipedia.org/wiki/Gatsby"></a>'
+
+  it('gives the text a linking annotation shows, its URL included', () => {
+    expect(getDisplayedBodyText(createAnnotation({ html: empty, motivation: 'linking' }))).toBe('https://en.wikipedia.org/wiki/Gatsby')
+  })
+
+  it('gives the body text of any other annotation', () => {
+    expect(getDisplayedBodyText(createAnnotation({ html, motivation: 'commenting' }))).toBe('The post-war wasteland')
+    expect(getDisplayedBodyText(createAnnotation({ html: empty, motivation: 'commenting' }))).toBe('')
+  })
+})
+
+describe('getAnnotationSummary of a linking annotation', () => {
+  const empty = '<a href="https://en.wikipedia.org/wiki/Gatsby"></a>'
+
+  it('names it by its description, else its body text, as any annotation', () => {
+    expect(getAnnotationSummary(createAnnotation({ html: '<a href="https://a.org/">A link</a>', motivation: 'linking' }))).toBe('A link')
+    expect(getAnnotationSummary(createAnnotation({ html: empty, motivation: 'linking', description: 'Gatsby' }))).toBe('Gatsby')
+  })
+
+  it('names it by its URL without either', () => {
+    expect(getAnnotationSummary(createAnnotation({ html: empty, motivation: 'linking' }))).toBe('https://en.wikipedia.org/wiki/Gatsby')
+  })
+
+  it('leaves the summary of another annotation without text empty', () => {
+    expect(getAnnotationSummary(createAnnotation({ html: empty }))).toBe('')
   })
 })
 

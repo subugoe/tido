@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils.ts'
 import GroupTitle, { useGroupName } from '@/components/panel/views/annotations/aligned/GroupTitle.tsx'
 import { useAnnotationLabels } from '@/components/panel/views/annotations/useAnnotationLabels.ts'
 import TypeBadge from '@/components/panel/views/annotations/TypeBadge.tsx'
+import LinkAction from '@/components/panel/views/annotations/LinkAction.tsx'
+import { hasExternalLink } from '@/utils/annotation-data.ts'
 
 // How far the second frame behind a group lies offset - it shows the group stands for several entries.
 const STACK_OFFSET = 2
@@ -36,36 +38,46 @@ const EntryButton: FC<EntryButtonProps> = ({ entry, childrenOf, onSelect }) => {
   const isHovered = useIsAnnotationHovered(annotation.id)
   const hoverHandlers = useHoverAnnotationsHandlers([annotation.id])
   const subCount = childrenOf(annotation.id).length
+  const hasLink = useMemo(() => hasExternalLink(annotation), [annotation])
 
   const accessibleName = [
     title,
     subCount > 0 && t('child_annotations_count', { count: subCount })
   ].filter(Boolean).join(', ')
 
-  return <button
-    type="button"
-    data-annotation={annotation.id}
-    {...(isSelected ? { 'data-selected': true } : {})}
-    aria-pressed={isSelected}
-    aria-label={accessibleName}
-    title={summary}
-    onClick={(e) => {
-      e.stopPropagation()
-      onSelect(entry)
-    }}
-    {...hoverHandlers}
-    className={cn(
-      'flex w-full items-center gap-2 rounded-lg border px-2 text-left text-sm cursor-pointer',
-      'focus-visible:outline-2 focus-visible:outline-primary/20',
-      'bg-background/70 hover:bg-background',
-      isHovered ? 'border-primary' : 'border-border'
-    )}
-    style={{ height: ALIGNED_ENTRY_HEIGHT }}
-  >
-    <TypeBadge label={typeLabel} />
-    {description && <span aria-hidden className="min-w-0 flex-1 truncate">{description}</span>}
-    {subCount > 0 && <span aria-hidden className="ml-auto shrink-0 text-xs text-muted-foreground">↳ {subCount}</span>}
-  </button>
+  return <>
+    <button
+      type="button"
+      data-annotation={annotation.id}
+      {...(isSelected ? { 'data-selected': true } : {})}
+      aria-pressed={isSelected}
+      aria-label={accessibleName}
+      title={summary}
+      onClick={(e) => {
+        e.stopPropagation()
+        onSelect(entry)
+      }}
+      {...hoverHandlers}
+      className={cn(
+        'flex w-full items-center gap-2 rounded-lg border px-2 text-left text-sm cursor-pointer',
+        'focus-visible:outline-2 focus-visible:outline-primary/20',
+        'bg-background/70 hover:bg-background',
+        isHovered ? 'border-primary' : 'border-border',
+        // room for the link action laid over the end of the entry
+        hasLink && 'pr-9'
+      )}
+      style={{ height: ALIGNED_ENTRY_HEIGHT }}
+    >
+      <TypeBadge label={typeLabel} />
+      {description && <span aria-hidden className="min-w-0 flex-1 truncate">{description}</span>}
+      {subCount > 0 && <span aria-hidden className="ml-auto shrink-0 text-xs text-muted-foreground">↳ {subCount}</span>}
+    </button>
+    {/* the link of a linking annotation opens over the end of the entry - a link must not be inside the
+        button. It keeps the hover of the entry, so the entry's frame stays marked while the pointer is on it. */}
+    {hasLink && <span className="absolute top-1/2 right-0.5 -translate-y-1/2" {...hoverHandlers}>
+      <LinkAction annotation={annotation} />
+    </span>}
+  </>
 }
 
 // One aligned item of the column: a single entry, or a group of the entries that would have been

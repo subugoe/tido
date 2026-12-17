@@ -179,6 +179,75 @@
           "language": "eng"
         }
       ]
+    },
+    {
+      "id": "http://localhost:8181/example/book3/page1/rev1/annotation-link-2",
+      "type": "Annotation",
+      "motivation": [
+        "commenting",
+        "linking"
+      ],
+      "body": {
+        "type": "TextualBody",
+        "value": "<p>Nick's father is never named. See <a href=\"https://en.wikipedia.org/wiki/Nick_Carraway\">Nick Carraway on Wikipedia</a>.</p>",
+        "format": "text/html",
+        "annotationType": "Comment"
+      },
+      "target": [
+        {
+          "source": "http://localhost:8181/example/html/book3-page1_transcription.html",
+          "selector": {
+            "type": "CssSelector",
+            "value": "#father"
+          },
+          "format": "text/html",
+          "language": "eng"
+        }
+      ]
+    },
+    {
+      "id": "http://localhost:8181/example/book3/page1/rev1/annotation-link-3",
+      "type": "Annotation",
+      "motivation": "linking",
+      "body": {
+        "type": "TextualBody",
+        "value": "<a href=\"javascript:alert(1)\">An unsafe link</a>",
+        "format": "text/html",
+        "annotationType": "Reference"
+      },
+      "target": [
+        {
+          "source": "http://localhost:8181/example/html/book3-page1_transcription.html",
+          "selector": {
+            "type": "CssSelector",
+            "value": "#father"
+          },
+          "format": "text/html",
+          "language": "eng"
+        }
+      ]
+    },
+    {
+      "id": "http://localhost:8181/example/book3/page1/rev1/annotation-4",
+      "type": "Annotation",
+      "motivation": "commenting",
+      "body": {
+        "type": "TextualBody",
+        "value": "<p>West Egg is modelled on <a href=\"https://en.wikipedia.org/wiki/Great_Neck,_New_York\">Great Neck</a>.</p>",
+        "format": "text/html",
+        "annotationType": "Comment"
+      },
+      "target": [
+        {
+          "source": "http://localhost:8181/example/html/book3-page1_transcription.html",
+          "selector": {
+            "type": "CssSelector",
+            "value": "#buchanans"
+          },
+          "format": "text/html",
+          "language": "eng"
+        }
+      ]
     }
   ]
 }

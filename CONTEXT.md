@@ -102,6 +102,14 @@ _Avoid_: marked, active (for the open row)
 The text of an annotation, as the detail overlay and the child annotation column show it. A long body is cut short and can be shown in full.
 _Avoid_: note, content
 
+**Linking annotation**:
+An annotation with the motivation `linking`, alone or beside others, pointing at a resource outside the text. Its body shows as text only - its body text, else its description, else the URL - and its link opens through the link action. It keeps its type; a variant that is linking shows as a variant.
+_Avoid_: link annotation, reference (that is an annotation type)
+
+**Link action**:
+The button beside the type of a linking annotation that opens its link in a new tab - in the list, the aligned column, its rows and the popover. Only an http(s) link gets one. Opening it does not select the annotation. A linking tooltip has none: the whole tooltip item is the link.
+_Avoid_: external link button, link item
+
 **Child annotation**:
 An annotation of an annotation: it has the same data as any annotation, and its target lies in the annotation it hangs off (its parent). There is one level of child annotations in the aligned column.
 _Avoid_: sub-annotation, nested annotation (in aligned mode), note

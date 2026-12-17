@@ -1,7 +1,8 @@
 import React, { FC, useEffect, useRef, useState } from 'react'
 import { usePanel } from '@/contexts/PanelContext.tsx'
 import { Badge } from '@/components/ui/badge.tsx'
-import VariantContent from '@/components/panel/views/annotations/VariantContent.tsx'
+import AnnotationBodyContent from '@/components/panel/views/annotations/AnnotationBodyContent.tsx'
+import LinkAction from '@/components/panel/views/annotations/LinkAction.tsx'
 import { useIsAnnotationHovered, useSetHoveredAnnotations } from '@/contexts/TextContext.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { useTranslation } from 'react-i18next'
@@ -11,11 +12,10 @@ import { useAnnotations } from '@/contexts/AnnotationsContext.tsx'
 
 import { useConfig } from '@/contexts/ConfigContext.tsx'
 import { ChevronDown, ChevronUp } from 'lucide-react'
-import GenericTextRenderer from '@/components/panel/renderers/text/GenericTextRenderer.tsx'
 import { flipMatchedAnnotationsMap } from '@/utils/text.ts'
 import { useHighlightedTargetsInAnnotation } from '@/components/panel/views/annotations/useHighlightedTargetsInAnnotation.ts'
 import { getSource } from '@/utils/annotations.ts'
-import { getAnnotationTargets, getAnnotationType, getTextualBody } from '@/utils/annotation-data.ts'
+import { getAnnotationTargets, getAnnotationType } from '@/utils/annotation-data.ts'
 
 const THRESHOLD_LONG_ANNOTATION_BODY_HEIGHT = 72
 
@@ -163,17 +163,12 @@ const Annotation: FC<Props> = React.memo(({ data, top, onToggle, isNested = fals
     style={{ top }}
   >
     <div className="px-3 pb-2">
-      <Badge variant="muted" className="mb-1">{ typeLabel }</Badge>
+      <div className="mb-1 flex items-start justify-between gap-2">
+        <Badge variant="muted">{ typeLabel }</Badge>
+        <LinkAction annotation={data} className="-mt-1 -mr-1.5" />
+      </div>
       <div ref={annotationBodyRef} className={`transition-[height] duration-400 ease-in-out ${isLong && !isExpanded ? 'h-18 overflow-y-hidden' : 'h-fit'}`}  >
-        { type === 'Variant' && <VariantContent annotation={data} onSelect={openChildAnnotations} onUpdateMatchedAnnotationsMap={onUpdateMatchedMap} /> }
-        { type !== 'Variant' && <GenericTextRenderer
-          htmlString={getTextualBody(data)?.value}
-          source={data.id}
-          sourceType="annotation"
-          ignoreFilters={true}
-          onSelect={openChildAnnotations}
-          onUpdateMatchedAnnotationsMap={onUpdateMatchedMap}
-        /> }
+        <AnnotationBodyContent annotation={data} onSelect={openChildAnnotations} onUpdateMatchedAnnotationsMap={onUpdateMatchedMap} />
       </div>
       { isLong && !isExpanded && renderViewButton('view-more')}
       { isLong && isExpanded && renderViewButton('view-less') }

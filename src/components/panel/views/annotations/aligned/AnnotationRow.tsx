@@ -4,13 +4,14 @@ import { ChevronDown, ChevronRight, CornerDownRight } from 'lucide-react'
 import { useHoverAnnotationsHandlers, useIsAnnotationHovered } from '@/contexts/TextContext.tsx'
 import { useVariantWitnesses } from '@/components/panel/views/annotations/VariantContent.tsx'
 import WitnessChip from '@/components/panel/views/annotations/WitnessChip.tsx'
-import { getAnnotationType } from '@/utils/annotation-data.ts'
 import { cn } from '@/lib/utils.ts'
 import { getAnnotationHeaderText } from '@/utils/annotation-labels.ts'
 import { useAnnotationLabels } from '@/components/panel/views/annotations/useAnnotationLabels.ts'
 import TypeBadge from '@/components/panel/views/annotations/TypeBadge.tsx'
 import { getFrameClass, SELECTED_FRAME_CLASS } from '@/components/panel/views/annotations/aligned/frame.ts'
 import AnnotationBody from '@/components/panel/views/annotations/aligned/AnnotationBody.tsx'
+import LinkAction from '@/components/panel/views/annotations/LinkAction.tsx'
+import { hasExternalLink, isVariantAnnotation } from '@/utils/annotation-data.ts'
 
 interface Props {
   annotation: Annotation
@@ -101,8 +102,9 @@ const AnnotationRow: FC<Props> = ({ annotation, expanded, selected = expanded, s
 
   const headerText = useMemo(() => getAnnotationHeaderText(annotation, expanded), [annotation, expanded])
   const children = childrenOf(annotation.id)
-  const isVariant = getAnnotationType(annotation) === 'Variant'
+  const isVariant = isVariantAnnotation(annotation)
   const witnesses = useVariantWitnesses(annotation)
+  const hasLink = useMemo(() => hasExternalLink(annotation), [annotation])
 
   // the pointer is on the row, or - outside of the overlay - its annotation is hovered elsewhere
   const hovered = pointerOnRow || (showTextHover && isHovered)
@@ -114,7 +116,7 @@ const AnnotationRow: FC<Props> = ({ annotation, expanded, selected = expanded, s
     onMouseEnter={() => { setPointerOnRow(true); onMouseEnter() }}
     onMouseLeave={() => { setPointerOnRow(false); onMouseLeave() }}
     className={cn(
-      'rounded-md border',
+      'relative rounded-md border',
       // selected, else hovered: the 1px border, else open: a quiet border around header and body
       getFrameClass(selected, hovered, expanded ? 'border-border' : 'border-transparent')
     )}
@@ -127,7 +129,9 @@ const AnnotationRow: FC<Props> = ({ annotation, expanded, selected = expanded, s
       onClick={onToggle}
       className={cn(
         'flex w-full min-h-8 items-center gap-2 rounded-md px-1.5 text-left text-sm cursor-pointer',
-        'focus-visible:outline-2 focus-visible:outline-primary'
+        'focus-visible:outline-2 focus-visible:outline-primary',
+        // room for the link action laid over the end of the header
+        hasLink && 'pr-9'
       )}
     >
       {expanded ? <ChevronDown size={14} aria-hidden className="shrink-0" /> : <ChevronRight size={14} aria-hidden className="shrink-0" />}
@@ -138,6 +142,8 @@ const AnnotationRow: FC<Props> = ({ annotation, expanded, selected = expanded, s
         {children.length > 0 && <span>↳ {children.length}</span>}
       </span>
     </button>
+    {/* the link of a linking annotation opens beside the toggle - a link must not be inside the button */}
+    <LinkAction annotation={annotation} className="absolute top-0.5 right-0.5" />
 
     {/* the body starts where the text of the type label does: header padding, chevron, gap, badge padding */}
     {expanded && <div id={bodyId} className="flex flex-col gap-2 pl-8.5 pr-1.5 pb-2 pt-1">

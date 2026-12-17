@@ -1,4 +1,4 @@
-import { getAnnotationType, getTextualBody } from '@/utils/annotation-data.ts'
+import { getAnnotationType, getLinkUrl, getTextualBody, isLinkingAnnotation, isVariantAnnotation } from '@/utils/annotation-data.ts'
 import { AnnotationTypeConfigMap } from '@/types'
 
 // How the views name an annotation: by its type and by a short text - its description where the API
@@ -22,9 +22,34 @@ export function getAnnotationDescription(annotation: Annotation): string | undef
   return annotation.description ? toOneLine(annotation.description) || undefined : undefined
 }
 
-// The text that names an annotation where it is collapsed or cannot open: its description, else its body text.
+// The body of an annotation with the motivation 'linking' as the views show it: the link is opened by its
+// own action, so only the text counts - its body text, else its description, else the URL it points at.
+export function getLinkingBodyText(annotation: Annotation): string {
+  return getAnnotationBodyText(annotation) || getAnnotationDescription(annotation) || getLinkUrl(annotation) || ''
+}
+
+// How the views show the body of an annotation: a variant by its witnesses and readings, a linking
+// annotation by its text only - its link opens through the link action - and any other by its markup.
+export type AnnotationBodyKind = 'variant' | 'linking' | 'markup'
+
+export function getAnnotationBodyKind(annotation: Annotation | null | undefined): AnnotationBodyKind {
+  if (isVariantAnnotation(annotation)) return 'variant'
+  if (isLinkingAnnotation(annotation)) return 'linking'
+  return 'markup'
+}
+
+// The text of the body as the views show it, e.g. to tell whether it is long: the text of a linking
+// annotation as getLinkingBodyText gives it, else the body text.
+export function getDisplayedBodyText(annotation: Annotation): string {
+  return getAnnotationBodyKind(annotation) === 'linking' ? getLinkingBodyText(annotation) : getAnnotationBodyText(annotation)
+}
+
+// The text that names an annotation where it is collapsed or cannot open: its description, else its body text -
+// and for a linking annotation without either the URL it points at.
 export function getAnnotationSummary(annotation: Annotation): string {
-  return getAnnotationDescription(annotation) ?? getAnnotationBodyText(annotation)
+  const summary = getAnnotationDescription(annotation) ?? getAnnotationBodyText(annotation)
+  if (summary || !isLinkingAnnotation(annotation)) return summary
+  return getLinkUrl(annotation) ?? ''
 }
 
 // The text in the header of an annotation that can open. Collapsed it is the summary; open the body shows

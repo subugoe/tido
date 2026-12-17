@@ -1,9 +1,11 @@
-import { FC, MouseEvent } from 'react'
+import { FC, MouseEvent, useMemo } from 'react'
 import { Badge } from '@/components/ui/badge.tsx'
 import { usePanel } from '@/contexts/PanelContext.tsx'
 import { Button } from '@/components/ui/button.tsx'
 import { MoveRight } from 'lucide-react'
 import { useAnnotationLabels } from '@/components/panel/views/annotations/useAnnotationLabels.ts'
+import LinkAction from '@/components/panel/views/annotations/LinkAction.tsx'
+import { hasExternalLink } from '@/utils/annotation-data.ts'
 
 interface Props {
   annotation: Annotation | null,
@@ -18,6 +20,8 @@ const BaseItem: FC<Props> = ({ annotation, source, onSelect }) => {
   // the popover has no expanded state: the item names the annotation by its summary - its description, else its body text
   const { typeLabel, summary } = useAnnotationLabels(annotation)
   const isSelected = selectedAnnotation?.annotation.id === annotation.id
+  // the link of a linking annotation stays beside the badge - the hover button moves left of it
+  const hasLink = useMemo(() => hasExternalLink(annotation), [annotation])
 
   function handleSelection(e: MouseEvent) {
     e.stopPropagation()
@@ -39,10 +43,13 @@ const BaseItem: FC<Props> = ({ annotation, source, onSelect }) => {
       {...(isSelected ? { 'data-selected': '' } : {})}
       onClick={(e) => handleSelection(e)}
     >
-      <div className="flex gap-4">
+      <div className="flex items-center gap-4">
         <div className="whitespace-nowrap truncate overflow-hidden text-sm">{summary}</div>
-        <Badge variant="muted" className="ml-auto truncate group-hover:not-group-data-selected:invisible">{typeLabel}</Badge>
-        <Button size="xs" className="absolute top-1.5 right-2 hidden group-hover:not-group-data-selected:flex">
+        <div className="ml-auto flex min-w-0 items-center gap-1">
+          <Badge variant="muted" className="truncate group-hover:not-group-data-selected:invisible">{typeLabel}</Badge>
+          <LinkAction annotation={annotation} className="-my-1 -mr-1" />
+        </div>
+        <Button size="xs" className={`absolute top-1.5 ${hasLink ? 'right-9' : 'right-2'} hidden group-hover:not-group-data-selected:flex`}>
           {t('show_in_annotations')} <MoveRight />
         </Button>
       </div>

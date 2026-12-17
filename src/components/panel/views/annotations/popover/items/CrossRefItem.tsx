@@ -5,6 +5,7 @@ import CrossRefLink from '@/components/panel/views/annotations/popover/cross-ref
 import { apiRequest } from '@/utils/api.ts'
 import { getCrossRefInfo } from '@/utils/annotations.ts'
 import { findContentByType } from '@/utils/panel-views.ts'
+import LinkAction from '@/components/panel/views/annotations/LinkAction.tsx'
 
 interface Props {
   annotation: Annotation
@@ -56,12 +57,18 @@ const CrossRefItem: FC<Props> = ({ annotation, onSelect }) => {
     readData(annotation)
   }, [])
 
-  return <CrossRefLink
-    crossRefInfo={extendedCrossRefInfoRef.current}
-    error={error}
-    loading={loading}
-    onSelect={onSelect}
-  />
+  // the link of a linking annotation opens beside the cross reference
+  return <div className="flex items-start gap-1">
+    <div className="min-w-0 flex-1">
+      <CrossRefLink
+        crossRefInfo={extendedCrossRefInfoRef.current}
+        error={error}
+        loading={loading}
+        onSelect={onSelect}
+      />
+    </div>
+    <LinkAction annotation={annotation} />
+  </div>
 
 }
 
