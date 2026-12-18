@@ -2,6 +2,39 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [5.0.0-beta.14](https://github.com/subugoe/tido/compare/v5.0.0-beta.13...v5.0.0-beta.14) (2026-12-18)
+
+
+### Features
+
+* add display a link annotation in popover ([#1277](https://github.com/subugoe/tido/issues/1277)) ([787c49f](https://github.com/subugoe/tido/commit/787c49f98b95546e8bba02d5d0e99c59f00e0ded))
+* add new aligned annotation mode with groups ([#1280](https://github.com/subugoe/tido/issues/1280)) ([039d92b](https://github.com/subugoe/tido/commit/039d92b009ff8003a58400dfd8e146eebb750260))
+* allow hiding the header of a view with "showHeader" config option ([9863db7](https://github.com/subugoe/tido/commit/9863db7b6a353efc047c3b6d99c9bb49eba0cad6))
+* DTS API bridge ([a581f6a](https://github.com/subugoe/tido/commit/a581f6acb8721be11e0235e8ca6d5ed3b5632e53))
+* implement bookmarking of a target in text and in annotation ([#1282](https://github.com/subugoe/tido/issues/1282)) ([70a8e04](https://github.com/subugoe/tido/commit/70a8e04bae511d81d0cf2f069819b07a7d156927))
+* keep view headers while loading and show a skeleton for the annotations count ([8932c05](https://github.com/subugoe/tido/commit/8932c0537ba72d5cbf9af84bfb232a7ba184410f))
+* make the annotations a panel view ([#1278](https://github.com/subugoe/tido/issues/1278)) ([1c3d15d](https://github.com/subugoe/tido/commit/1c3d15dfaf3ad70f319512102a92ab6129599099))
+* name annotations by their description ([e5482a2](https://github.com/subugoe/tido/commit/e5482a2d3e4ed868a59e5fea028e69518ee3dcaf))
+* open several rows at once in the aligned detail overlay ([d34dea1](https://github.com/subugoe/tido/commit/d34dea13fa13ea386ce7e34a8f0ef861f2ddfa03))
+* open the link of a linking annotation through a link action ([7d06a70](https://github.com/subugoe/tido/commit/7d06a703b5e0200ca27b700704bbbefdf63ec17f))
+
+
+### Bug Fixes
+
+* apply a preselected annotation once its target is laid out in the aligned column ([96a9ff8](https://github.com/subugoe/tido/commit/96a9ff80931468a45e22216646a391c384c5655b))
+* keep the link action of a popover annotation item inside the item ([b3c9959](https://github.com/subugoe/tido/commit/b3c995980db67bf18d16fb777a6813f2f9905dd2))
+* raise cross-reference link contrast and stabilise a11y checks ([3e90939](https://github.com/subugoe/tido/commit/3e90939c04ba3ccc088c21996b15250161e82301))
+
+
+### Docs
+
+* add supported APIs overview and API support details incl. DTS ([135c50d](https://github.com/subugoe/tido/commit/135c50d774a90238cf751f8c70899784424b5361))
+
+
+### Refactoring
+
+* extract panel logic from components into tested utils ([411da8f](https://github.com/subugoe/tido/commit/411da8fa6253f9e32bbb9ca3dc918f084abca408))
+
 ## [5.0.0-beta.13](https://github.com/subugoe/tido/compare/v5.0.0-beta.12...v5.0.0-beta.13) (2026-11-26)
 
 
