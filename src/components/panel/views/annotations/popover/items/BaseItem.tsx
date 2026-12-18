@@ -44,9 +44,10 @@ const BaseItem: FC<Props> = ({ annotation, source, onSelect }) => {
       onClick={(e) => handleSelection(e)}
     >
       <div className="flex items-center gap-4">
-        <div className="whitespace-nowrap truncate overflow-hidden text-sm">{summary}</div>
-        <div className="ml-auto flex min-w-0 items-center gap-1">
-          <Badge variant="muted" className="truncate group-hover:not-group-data-selected:invisible">{typeLabel}</Badge>
+        <div className="min-w-0 truncate text-sm">{summary}</div>
+        {/* only the summary gives way to a long text: badge and link keep their width inside the item */}
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <Badge variant="muted" className="group-hover:not-group-data-selected:invisible">{typeLabel}</Badge>
           <LinkAction annotation={annotation} className="-my-1 -mr-1" />
         </div>
         <Button size="xs" className={`absolute top-1.5 ${hasLink ? 'right-9' : 'right-2'} hidden group-hover:not-group-data-selected:flex`}>
