@@ -7,7 +7,7 @@ describe('Horizontal scrolling to a selected annotation', () => {
   const manifest = `${apiUrl}/example/manifests/wide-text.json`
   const item = `${apiUrl}/example/items/wide-text-page.json`
 
-  // The item's text is a <pre> of twelve unwrapped lines, each far wider than any text view.
+  // The item's text is a <pre> of forty unwrapped lines, each far wider than any text view.
   // "at the far right end" (#far-right) closes line 2, so it is off to the right until the text is
   // scrolled sideways. "08 at the start" (#line-start) opens line 8, so it is in view at scrollLeft 0.
   const farRightTarget = '#far-right'
@@ -98,6 +98,34 @@ describe('Horizontal scrolling to a selected annotation', () => {
     cy.get(selectors.detailOverlayClose).click()
     cy.get(selectors.detailOverlay).should('not.exist')
   }
+
+  // The next item of the manifest is just as wide and tall. "01 page two" (#page2-start) opens its
+  // first line, so it is in view only when the text starts at the top left.
+  describe('navigating to another item', () => {
+    it('Starts the text of the next item at the top left after the previous one was scrolled to the bottom right', () => {
+      visit(configFor('list'))
+
+      cy.get(selectors.textContainer).scrollTo('bottomRight')
+      cy.get(selectors.textContainer).should(($text) => {
+        expect($text[0].scrollLeft, 'scrolled to the right').to.be.greaterThan(0)
+        expect($text[0].scrollTop, 'scrolled down').to.be.greaterThan(0)
+      })
+
+      cy.get(selectors.nextItemButton).click()
+      cy.get(selectors.itemLabel).should('contain', 'Page 2')
+      cy.get(selectors.textContainer).find('#page2-start').should('exist')
+
+      cy.get(selectors.textContainer).should(($text) => {
+        const text = $text[0]
+        // page 2 is as wide and tall as page 1, so it could have kept page 1's position on both axes
+        expect(text.scrollWidth, 'the text is wider than its view').to.be.greaterThan(text.clientWidth)
+        expect(text.scrollHeight, 'the text is taller than its view').to.be.greaterThan(text.clientHeight)
+        expect(text.scrollLeft, 'scrollLeft').to.equal(0)
+        expect(text.scrollTop, 'scrollTop').to.equal(0)
+      })
+      expectTargetShownSideways('#page2-start')
+    })
+  })
 
   ;['list', 'aligned'].forEach((mode) => {
     describe(`${mode} mode`, () => {

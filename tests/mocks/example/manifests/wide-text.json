@@ -4,7 +4,8 @@
   "textapiVersion": "2.0.0",
   "id": "http://localhost:8181/example/manifests/wide-text.json",
   "items": [
-    "http://localhost:8181/example/items/wide-text-page.json"
+    "http://localhost:8181/example/items/wide-text-page.json",
+    "http://localhost:8181/example/items/wide-text-page2.json"
   ],
   "textapiType": "TextApiManifest",
   "revision": "1",
