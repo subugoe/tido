@@ -1,0 +1,53 @@
+{
+  "@context": "http://www.w3.org/ns/anno.jsonld",
+  "id": "http://localhost:8181/example/annotations/annotationPage/wide-text-page.json",
+  "type": "AnnotationPage",
+  "partOf": "http://localhost:8181/example/annotations/annotationCollection/wide-text-page.json",
+  "next": null,
+  "prev": null,
+  "startIndex": 0,
+  "items": [
+    {
+      "id": "http://localhost:8181/example/wide-text/annotation-1",
+      "type": "Annotation",
+      "body": {
+        "type": "TextualBody",
+        "value": "A target at the end of a line far wider than the text view.",
+        "format": "text/html",
+        "annotationType": "Literary Analysis"
+      },
+      "target": [
+        {
+          "source": "http://localhost:8181/example/html/wide-text-page_transcription.html",
+          "selector": {
+            "type": "CssSelector",
+            "value": "#far-right"
+          },
+          "format": "text/html",
+          "language": "eng"
+        }
+      ]
+    },
+    {
+      "id": "http://localhost:8181/example/wide-text/annotation-2",
+      "type": "Annotation",
+      "body": {
+        "type": "TextualBody",
+        "value": "A target at the start of a line.",
+        "format": "text/html",
+        "annotationType": "Literary Analysis"
+      },
+      "target": [
+        {
+          "source": "http://localhost:8181/example/html/wide-text-page_transcription.html",
+          "selector": {
+            "type": "CssSelector",
+            "value": "#line-start"
+          },
+          "format": "text/html",
+          "language": "eng"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "panels": [
+    {
+      "collection": "http://localhost:8181/example/collections/example.json",
+      "manifest": "http://localhost:8181/example/manifests/book3.json",
+      "item": "http://localhost:8181/example/items/book3-page1.json"
+    }
+  ],
+  "rootCollections": [
+    "http://localhost:8181/example/collections/example.json"
+  ],
+  "panelViews": [
+    {
+      "label": "Text",
+      "view": "text",
+      "activeContentType": "transcription",
+      "contentTypes": ["transcription", "diplomatic", "normalized"]
+    },
+    { "view": "annotations", "visible": true }
+  ],
+  "title": "Linking annotations example"
+}

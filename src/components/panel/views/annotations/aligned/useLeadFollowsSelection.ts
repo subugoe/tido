@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { usePanel } from '@/contexts/PanelContext.tsx'
 import { SelectedAnnotation } from '@/types'
-import { scrollProgrammatically } from '@/utils/dom.ts'
+import { scrollTextToTarget } from '@/utils/dom.ts'
+import { getTopTarget } from '@/utils/annotation-alignment.ts'
 import { SYNC_SCROLL_THRESHOLD_TOP } from '@/utils/scroller.ts'
 
 interface Options {
@@ -21,24 +22,30 @@ function isInView(entry: AlignedEntry, text: HTMLElement) {
 // stand at their targets on screen, so taking another text as the leading one moves nothing.
 // Returns how to bring an entry's target into view, which makes its text lead.
 export function useLeadFollowsSelection({ entriesById, rootOf, followLead, layoutReady }: Options) {
-  const { selectedAnnotation, getScroller } = usePanel()
+  const { panelId, selectedAnnotation, getScroller } = usePanel()
 
   // Scrolls the text of an entry until its target stands in the upper part of the view, and makes
-  // that text the leading one - the annotations view follows it there.
-  const scrollTextToEntry = (annotationId: string) => {
+  // that text the leading one - the annotations view follows it there. With keepTopInView a target
+  // already in view vertically keeps its height. Either way the text is moved sideways when the target
+  // lies off to the side of a text wider than its view.
+  const scrollTextToEntry = (annotationId: string, { keepTopInView = false } = {}) => {
     const scroller = getScroller()
     const entry = entriesById.get(annotationId)
     const text = entry ? scroller.getText(entry.contentUrl) : null
     if (!entry || !text) return
 
     scroller.setLead(entry.contentUrl)
-    const maxScrollTop = text.scrollHeight - text.clientHeight
-    const top = Math.max(0, Math.min(entry.textTop - text.clientHeight * SYNC_SCROLL_THRESHOLD_TOP, maxScrollTop))
-    if (Math.abs(top - text.scrollTop) < 1) {
-      followLead()
-      return
-    }
-    scrollProgrammatically(text, top)
+    const top = keepTopInView && isInView(entry, text)
+      ? text.scrollTop
+      : entry.textTop - text.clientHeight * SYNC_SCROLL_THRESHOLD_TOP
+
+    const panelEl = document.getElementById(panelId)
+    const targetEl = panelEl ? getTopTarget(panelEl, entry.annotation, entry.contentUrl)?.targetEl ?? null : null
+
+    const before = { top: text.scrollTop, left: text.scrollLeft }
+    const after = scrollTextToTarget(text, targetEl, top)
+    // nothing scrolls, so no scroll event brings the annotations view along - it follows here
+    if (after.top === before.top && after.left === before.left) followLead()
   }
 
   // A selection whose entry is not in the column yet - made before its text had rendered its target,
@@ -56,13 +63,13 @@ export function useLeadFollowsSelection({ entriesById, rootOf, followLead, layou
 
     // Selected in the annotations view or in a text: that text becomes the leading one - scrolled to
     // the target only if that is off screen by now, as when opening the annotations view narrowed the
-    // text and its lines broke anew.
+    // text and its lines broke anew, or when the target lies off to the side.
     const text = contentUrl ? scroller.getText(contentUrl) : null
     if ((origin === 'annotation' || origin === 'text') && text) {
       appliedSelectionRef.current = selectedAnnotation
       const entry = entriesById.get(rootOf(annotation.id) ?? annotation.id)
-      if (entry && entry.contentUrl === contentUrl && !isInView(entry, text)) {
-        scrollTextToEntry(entry.annotation.id)
+      if (entry && entry.contentUrl === contentUrl) {
+        scrollTextToEntry(entry.annotation.id, { keepTopInView: true })
         return
       }
       scroller.setLead(contentUrl)

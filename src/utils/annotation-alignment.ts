@@ -1,5 +1,5 @@
 import { getSelectorValue, getSource } from '@/utils/annotations.ts'
-import { scrollIntoViewIfNeeded } from '@/utils/dom.ts'
+import { scrollIntoViewIfNeeded, scrollTextToTarget } from '@/utils/dom.ts'
 import { getAnnotationTargets } from '@/utils/annotation-data.ts'
 
 function getAnnotationEl(panelEl: HTMLElement, annotation: Annotation): HTMLElement | null {
@@ -67,10 +67,12 @@ function getTargetTop({ targetEl, textEl }: TargetEl): number | null {
   return Number.isFinite(top) ? top : null
 }
 
-// The target an annotation is aligned with: the top most of all its targets. A target whose top is not
-// valid is skipped, so the annotation is aligned with the next one. Null when no target has a valid top.
-function getTopTarget(panelEl: HTMLElement, annotation: Annotation): (TargetEl & { top: number }) | null {
-  return getTargetEls(panelEl, annotation).reduce<(TargetEl & { top: number }) | null>((topMost, cur) => {
+// The target an annotation is aligned with: the top most of all its targets - of those in the text of
+// contentUrl, when given. A target whose top is not valid is skipped, so the annotation is aligned with
+// the next one. Null when no target has a valid top.
+function getTopTarget(panelEl: HTMLElement, annotation: Annotation, contentUrl?: string): (TargetEl & { top: number }) | null {
+  const targetEls = getTargetEls(panelEl, annotation).filter(t => !contentUrl || t.contentUrl === contentUrl)
+  return targetEls.reduce<(TargetEl & { top: number }) | null>((topMost, cur) => {
     const top = getTargetTop(cur)
     if (top === null || (topMost && topMost.top <= top)) return topMost
     return { ...cur, top }
@@ -108,8 +110,11 @@ function alignTextToAnnotation(panelEl: HTMLElement, annotation: Annotation) {
   const pair = getAlignmentPair(panelEl, annotation)
   if (!pair) return
 
+  const textEl = getTextEl(panelEl, pair.targetSourceUrl)
+  if (!textEl) return
+
   const delta = pair.targetEl.getBoundingClientRect().top - pair.annotationEl.getBoundingClientRect().top
-  scrollBy(getTextEl(panelEl, pair.targetSourceUrl), delta)
+  scrollTextToTarget(textEl, pair.targetEl, textEl.scrollTop + delta)
 }
 
 

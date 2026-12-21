@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { onScrollEnd } from './dom.ts'
+import { getScrollLeftToShow, onScrollEnd } from './dom.ts'
 
 // The panel element only has to dispatch events here, which a plain EventTarget does in Node.
 function createRoot() {
@@ -113,5 +113,45 @@ describe('onScrollEnd', () => {
     root.dispatchEvent(new Event('scrollend'))
     vi.advanceTimersByTime(5000)
     expect(callback).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('getScrollLeftToShow', () => {
+  // a view 100px wide starting at x = 0, scrolled 50px to the right, which can scroll up to 400px
+  const view = { left: 0, right: 100 }
+  const scrollLeft = 50
+  const maxScrollLeft = 400
+
+  it('keeps the scrollLeft while the target is fully in view', () => {
+    expect(getScrollLeftToShow({ left: 10, right: 90 }, view, scrollLeft, maxScrollLeft)).toBe(scrollLeft)
+  })
+
+  it('centres a target off to the right', () => {
+    // 200px to the right of the view start, 20px wide: centred at 210, so the view starts at 160
+    expect(getScrollLeftToShow({ left: 200, right: 220 }, view, scrollLeft, maxScrollLeft)).toBe(50 + 200 - 40)
+  })
+
+  it('centres a target off to the left, clamped at 0', () => {
+    expect(getScrollLeftToShow({ left: -40, right: -20 }, view, scrollLeft, maxScrollLeft)).toBe(0)
+  })
+
+  it('centres a target that is only partly in view', () => {
+    expect(getScrollLeftToShow({ left: 90, right: 110 }, view, scrollLeft, maxScrollLeft)).toBe(50 + 90 - 40)
+  })
+
+  it('clamps to the scroll range', () => {
+    expect(getScrollLeftToShow({ left: 1000, right: 1020 }, view, scrollLeft, maxScrollLeft)).toBe(maxScrollLeft)
+  })
+
+  it('keeps the scrollLeft for a target wider than the view that covers part of it', () => {
+    expect(getScrollLeftToShow({ left: -100, right: 150 }, view, scrollLeft, maxScrollLeft)).toBe(scrollLeft)
+  })
+
+  it('puts the start of a target wider than the view at its left edge when off screen', () => {
+    expect(getScrollLeftToShow({ left: 200, right: 450 }, view, scrollLeft, maxScrollLeft)).toBe(250)
+  })
+
+  it('stays at 0 in a text that cannot scroll sideways', () => {
+    expect(getScrollLeftToShow({ left: 200, right: 220 }, view, 0, 0)).toBe(0)
   })
 })

@@ -1,0 +1,15 @@
+{
+  "@context": "https://gitlab.gwdg.de/subugoe/textapi/specs/-/raw/main/jsonld/v2.jsonld",
+  "textapi": "2.0.0",
+  "textapiVersion": "2.0.0",
+  "id": "http://localhost:8181/example/manifests/wide-text.json",
+  "items": [
+    "http://localhost:8181/example/items/wide-text-page.json"
+  ],
+  "textapiType": "TextApiManifest",
+  "revision": "1",
+  "license": "CC0-1.0",
+  "titles": [
+    "Wide Text Manifest"
+  ]
+}
