@@ -1,62 +1,60 @@
-import { FC, ReactElement } from 'react'
+import { FC, MutableRefObject, ReactElement } from 'react'
 
-import { usePanel } from '@/contexts/PanelContext.tsx'
+import { TifyControls } from '@/components/panel/renderers/image/TifyRenderer.tsx'
 
 import { Maximize, Minimize, ZoomIn, ZoomOut } from 'lucide-react'
 import { Button } from '@/components/ui/button.tsx'
 
 interface ImageActions {
   icon: ReactElement
-  id: string
   tooltip: string
+  onClick: () => void
 }
 
-const ImageActionButtons: FC = () => {
-  const { panelId } = usePanel()
+interface Props {
+  controlsRef: MutableRefObject<TifyControls | null>
+}
 
+// The actions of the image view header. They are forwarded to the image renderer (Tify) through the
+// controls ref, which the renderer fills once its viewer is ready.
+const ImageActionButtons: FC<Props> = ({ controlsRef }) => {
   const actions: ImageActions[] = [
     {
       icon: <ZoomIn />,
-      id: 'zoom-in-' + panelId,
       tooltip: 'Zoom In',
+      onClick: () => controlsRef.current?.zoomIn(),
     },
 
     {
       icon: <ZoomOut />,
-      id: 'zoom-out-' + panelId,
       tooltip: 'Zoom Out',
+      onClick: () => controlsRef.current?.zoomOut(),
     },
     {
       icon: <Maximize />,
-      id: 'full-screen-' + panelId,
       tooltip: 'Toggle full page',
+      onClick: () => controlsRef.current?.toggleFullscreen(),
     },
     {
       icon: <Minimize />,
-      id: 'exit-full-screen-' + panelId,
       tooltip: 'Show base position of image',
+      onClick: () => controlsRef.current?.reset(),
     },
   ]
 
-  const actionButtons =
-    actions.length > 0 &&
-    actions.map((action, i) => (
-      <Button
-        variant="ghost"
-        size="iconSm"
-        key={i}
-        id={action.id}
-        title={action.tooltip}
-        // OpenSeadragon sets display: inline-block inline on the buttons it binds, which drops the flex centering
-        className="inline-flex!"
-      >
-        {action.icon}
-      </Button>
-    ))
-
   return (
     <div className="flex items-center gap-0.5">
-      {actionButtons}
+      {actions.map((action, i) => (
+        <Button
+          variant="ghost"
+          size="iconSm"
+          key={i}
+          title={action.tooltip}
+          onClick={action.onClick}
+        >
+          {action.icon}
+        </Button>
+      ))}
     </div>
   )
 }

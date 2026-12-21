@@ -218,3 +218,29 @@ Elevation hierarchy:
 .tido :fullscreen::backdrop {
   background: var(--background);
 }
+
+/* Tify paints a dark dotted pattern behind images by default and comes with its own look. The
+   viewer is styled with TIDO's theme variables instead, so the design fits in and every variable
+   a user has overwritten propagates into Tify. Tify's own -dark class always matches TIDO's
+   theme, so one rule covers both modes. */
+.tido .tify {
+  --tify-body-bg: var(--background);
+  --tify-bg-color: var(--card);
+  --tify-text-color: var(--foreground);
+  --tify-text-color-muted: var(--muted-foreground);
+  --tify-text-color-inverted: var(--background);
+  --tify-border-color: var(--border);
+  --tify-border-radius: var(--radius);
+  --tify-base-color: var(--tido-color-primary);
+  --tify-button-bg: var(--card);
+  --tify-button-hover-bg: var(--accent);
+  --tify-highlight-bg: var(--accent);
+  --tify-link-color: var(--tido-color-primary);
+  --tify-link-hover-color: var(--tido-color-primary);
+}
+
+/* The actions of the controls column (zoom, rotate, filters) stay visible; page navigation is
+   TIDO's job - the panel already has it. */
+.tido .tify .tify-media-buttons.-pagination {
+  display: none;
+}

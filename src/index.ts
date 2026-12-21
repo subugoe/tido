@@ -1,3 +1,4 @@
+import 'tify/dist/tify.css'
 import '@/css/style.css'
 
 export type { TidoProps, TidoConfig, TidoContentState, TidoContentStateTarget, GetShareUrlOptions } from '@/types'

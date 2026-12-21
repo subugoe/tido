@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
 
+import 'tify/dist/tify.css'
 import '@/css/style.css'
 
 import { Tido as TidoApp } from './components/Tido.tsx'
