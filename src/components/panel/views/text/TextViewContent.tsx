@@ -21,9 +21,12 @@ const TextViewContent: FC = () => {
     return () => scroller.stopText(url)
   }, [scrollContainer.current, activeContentUrl])
 
+  // A new item starts at the top left of its text, also when the previous one was left scrolled
+  // down and off to the side.
   useEffect(() => {
     if (!scrollContainer.current) return
     scrollContainer.current.scrollTop = 0
+    scrollContainer.current.scrollLeft = 0
   }, [panelState.item])
 
   function onReady(text: Element) {
