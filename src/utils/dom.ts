@@ -74,15 +74,84 @@ function scrollProgrammatically(container: Element, top: number, behavior: Scrol
   // marked and the user's own scrolling of it would be ignored from then on
   if (Math.abs(targetTop - container.scrollTop) < 1) return container.scrollTop
 
+  markAsOurs(container)
+  container.scrollTo({ top: targetTop, behavior })
+
+  return targetTop
+}
+
+// Marks the scroll about to start in the container as ours until it ends. Only for a scroll that
+// moves the container - one that moves nothing never reaches scrollend and would keep the mark.
+function markAsOurs(container: Element) {
   container.setAttribute(PROGRAMMATIC_SCROLL_ATTRIBUTE, 'true')
   if ('onscrollend' in window) {
     container.addEventListener('scrollend', () => container.setAttribute(PROGRAMMATIC_SCROLL_ATTRIBUTE, 'false'), { once: true })
   } else {
     unmarkWhenScrollStops(container)
   }
-  container.scrollTo({ top: targetTop, behavior })
+}
 
-  return targetTop
+interface HorizontalSpan {
+  left: number
+  right: number
+}
+
+// The scrollLeft that shows a target in its scroll container, both spans in viewport coordinates
+// (the container's span is its visible area). The scrollLeft stays as it is while the target is shown:
+// fully inside the view, or - when it is wider than the view - covering part of it. Otherwise the
+// target is centred, or its start put at the left edge when it is wider than the view. Clamped to
+// 0..maxScrollLeft.
+function getScrollLeftToShow(target: HorizontalSpan, view: HorizontalSpan, scrollLeft: number, maxScrollLeft: number): number {
+  const viewWidth = view.right - view.left
+  const targetWidth = target.right - target.left
+  const isWider = targetWidth > viewWidth
+
+  const isShown = isWider
+    ? target.left < view.right && target.right > view.left
+    : target.left >= view.left && target.right <= view.right
+  if (isShown) return scrollLeft
+
+  const offset = target.left - view.left
+  const desired = isWider ? scrollLeft + offset : scrollLeft + offset - (viewWidth - targetWidth) / 2
+  return Math.max(0, Math.min(desired, Math.max(0, maxScrollLeft)))
+}
+
+// Scrolls a text view to one of its targets - the one scroll both annotation modes make when a
+// selection moves the text. Vertically to top, which each mode decides: the list puts the target at
+// the height of its card, the aligned list in the upper part of the view. Horizontally just far
+// enough to show the target, which a text wider than its view (a table, long lines) may hold off to
+// the side - without a target element the scrollLeft stays. Marked as a scroll of ours, so neither
+// the scroller nor the synopsis takes it for the user's scrolling. Returns the position the text
+// ends up at, clamped to its scroll range.
+function scrollTextToTarget(
+  text: HTMLElement,
+  targetEl: HTMLElement | null,
+  top: number
+): { top: number, left: number } {
+  const maxScrollTop = text.scrollHeight - text.clientHeight
+  const position = {
+    top: Math.max(0, Math.min(top, maxScrollTop)),
+    left: text.scrollLeft,
+  }
+
+  if (targetEl) {
+    const { left: targetLeft, right: targetRight } = targetEl.getBoundingClientRect()
+    // the visible area of the text, without its border and vertical scrollbar
+    const viewLeft = text.getBoundingClientRect().left + text.clientLeft
+    position.left = getScrollLeftToShow(
+      { left: targetLeft, right: targetRight },
+      { left: viewLeft, right: viewLeft + text.clientWidth },
+      text.scrollLeft,
+      text.scrollWidth - text.clientWidth
+    )
+  }
+
+  const moves = Math.abs(position.top - text.scrollTop) >= 1 || Math.abs(position.left - text.scrollLeft) >= 1
+  if (!moves) return { top: text.scrollTop, left: text.scrollLeft }
+
+  markAsOurs(text)
+  text.scrollTo({ ...position, behavior: 'smooth' })
+  return position
 }
 
 // Whether this container is in the middle of a scroll that we started ourselves.
@@ -187,4 +256,4 @@ function observeWithChildren(observer: ResizeObserver, el: Element) {
   Array.from(el.children).forEach((child) => observer.observe(child))
 }
 
-export { waitForElementInDom, scrollIntoViewIfNeeded, validateSelector, queryTargetElements, scrollProgrammatically, isProgrammaticScroll, onScrollEnd, onScrolledIntoView, observeWithChildren }
+export { waitForElementInDom, scrollIntoViewIfNeeded, validateSelector, queryTargetElements, scrollProgrammatically, scrollTextToTarget, getScrollLeftToShow, isProgrammaticScroll, onScrollEnd, onScrolledIntoView, observeWithChildren }

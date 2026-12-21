@@ -1,0 +1,11 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/anno.jsonld"
+  ],
+  "id": "http://localhost:8181/example/annotations/annotationCollection/wide-text-page.json",
+  "type": "AnnotationCollection",
+  "label": "Wide text",
+  "total": 2,
+  "first": "http://localhost:8181/example/annotations/annotationPage/wide-text-page.json",
+  "last": "http://localhost:8181/example/annotations/annotationPage/wide-text-page.json"
+}

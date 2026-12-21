@@ -1,8 +1,9 @@
 {
   "allowNewCollections": false,
   "annotations": {
-    "tooltipTypes": ["FWB"],
-    "disableHighlighting": ["FWB"]
+    "tooltipTypes": ["FWB", "GND"],
+    "disableHighlighting": ["FWB", "GND"],
+    "singleMode": "list"
   },
   "title": "Ebene 1: Transkriptionen",
   "lang": "de",
